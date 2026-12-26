@@ -128,3 +128,7 @@ The public storefront is now branded **VELMORA**. The repository and Pages URL r
 - **Mobile**: fixed five-item navigation, a size-aware sticky purchase action and touch swipes for product front/back views. The original rail stays on the home page.
 - React manages the selected products, image references and overlay controls; Framer Motion supplies editorial transitions; CSS/Tailwind handles the responsive layout. Editorial WebP images are optimized for the web.
 - The database inventory/preview distinction and checkout safeguards are unchanged. Run `npm test`, `npm run sync:static`, and `npm run check:static` before publishing.
+
+### Phase 1 refinement — direct styling & kraft packaging
+
+The lookbook and styling room share a single direct-manipulation editor. Gender-specific garments automatically select the corresponding model; unisex items retain the current model. Filter by audience/category, click any garment, drag its overlay, or pull the resize handle. Keyboard arrows and +/- are supported. Reference photos are original illustrative assets; this is not a real fit prediction or generative try-on. The footwear packing preview uses a dimensional kraft-style carton with folded lid edges, tissue lining, VELMORA printing and a Hussain developer signature. It uses 2D product views rather than a true shoe mesh.
