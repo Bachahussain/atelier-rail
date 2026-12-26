@@ -22,16 +22,16 @@ const projection=(a,f)=>{let k=1/Math.tan(f/2),n=.1,far=50;return [k/a,0,0,0,0,k
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 const tint=(c,v)=>c.map(x=>clamp(x*v));
 function quad(w,h){let x=w/2,y=h/2,n=[0,0,1],v=(x,y,u,v)=>[x,y,0,...n,u,v];return [...v(-x,-y,0,0),...v(x,-y,1,0),...v(x,y,1,1),...v(-x,-y,0,0),...v(x,y,1,1),...v(-x,y,0,1)]}
-function cuboid(w,h,d){const out=[];for(const [a,b,mat] of [[w,h,T(0,0,d/2)],[w,h,M(T(0,0,-d/2),Ry(PI))],[d,h,M(T(w/2,0,0),Ry(PI/2))],[d,h,M(T(-w/2,0,0),Ry(-PI/2))],[w,d,M(T(0,h/2,0),Rx(-PI/2))],[w,d,M(T(0,-h/2,0),Rx(PI/2))]]){
+export function cuboid(w,h,d){const out=[];for(const [a,b,mat] of [[w,h,T(0,0,d/2)],[w,h,M(T(0,0,-d/2),Ry(PI))],[d,h,M(T(w/2,0,0),Ry(PI/2))],[d,h,M(T(-w/2,0,0),Ry(-PI/2))],[w,d,M(T(0,h/2,0),Rx(-PI/2))],[w,d,M(T(0,-h/2,0),Rx(PI/2))]]){
   const v=quad(a,b);for(let i=0;i<v.length;i+=8){const [x,y,z,nx,ny,nz,u,t]=v.slice(i,i+8);out.push(mat[0]*x+mat[4]*y+mat[8]*z+mat[12],mat[1]*x+mat[5]*y+mat[9]*z+mat[13],mat[2]*x+mat[6]*y+mat[10]*z+mat[14],mat[0]*nx+mat[4]*ny+mat[8]*nz,mat[1]*nx+mat[5]*ny+mat[9]*nz,mat[2]*nx+mat[6]*ny+mat[10]*nz,u,t)}
  }return out}
-function loft(profile,power=1,N=28){
+export function loft(profile,power=1,N=28){
  const verts=[],out=[],p=v=>Math.sign(v)*Math.pow(Math.abs(v),power);
  for(let i=0;i<profile.length;i++){const [x,w,lo,hi]=profile[i];let ring=[];for(let j=0;j<N;j++){let a=j*2*PI/N;const y=(hi+lo)/2+(hi-lo)/2*p(Math.sin(a)),z=w*p(Math.cos(a));const prev=profile[Math.max(0,i-1)],next=profile[Math.min(profile.length-1,i+1)],dx=next[0]-prev[0]||1,dy=(next[3]-prev[3])/dx, dw=(next[1]-prev[1])/dx;let n=norm([-dy*Math.sin(a)-dw*Math.cos(a)**2,Math.sin(a),Math.cos(a)]);ring.push([x,y,z,...n,i/(profile.length-1),j/N])}verts.push(ring)}
  for(let i=0;i<verts.length-1;i++)for(let j=0;j<N;j++){let a=verts[i][j],b=verts[i+1][j],c=verts[i+1][(j+1)%N],d=verts[i][(j+1)%N];out.push(...a,...b,...c,...a,...c,...d)}
  for(let i of [0,verts.length-1]){let [x,w,lo,hi]=profile[i],n=[i===0?-1:1,0,0];for(let j=0;j<N;j++)out.push(x,(lo+hi)/2,0,...n,.5,.5,...verts[i][j],...verts[i][(j+1)%N])}return out
 }
-function tube(points,r=.025,N=10){const out=[];for(let k=0;k<points.length-1;k++){let a=points[k],b=points[k+1],axis=norm(sub(b,a)),u=norm(cross(axis,Math.abs(axis[1])>.9?[1,0,0]:[0,1,0])),v=cross(axis,u);let ring=(p,j)=>{let t=j*2*PI/N,n=u.map((x,i)=>x*Math.cos(t)+v[i]*Math.sin(t));return [...p.map((x,i)=>x+r*n[i]),...n,0,0]};for(let j=0;j<N;j++){let x=ring(a,j),y=ring(b,j),z=ring(b,j+1),w=ring(a,j+1);out.push(...x,...y,...z,...x,...z,...w)}}return out}
+export function tube(points,r=.025,N=10){const out=[];for(let k=0;k<points.length-1;k++){let a=points[k],b=points[k+1],axis=norm(sub(b,a)),u=norm(cross(axis,Math.abs(axis[1])>.9?[1,0,0]:[0,1,0])),v=cross(axis,u);let ring=(p,j)=>{let t=j*2*PI/N,n=u.map((x,i)=>x*Math.cos(t)+v[i]*Math.sin(t));return [...p.map((x,i)=>x+r*n[i]),...n,0,0]};for(let j=0;j<N;j++){let x=ring(a,j),y=ring(b,j),z=ring(b,j+1),w=ring(a,j+1);out.push(...x,...y,...z,...x,...z,...w)}}return out}
 export function shoeStyle(product){
  const label=(product.color||'').toLowerCase(),kind=(product.kind||product.name||'').toLowerCase();
  const colors=[[/burgundy|wine|plum/,'#743145'],[/navy|midnight|blue/,'#283b56'],[/olive|sage|green|moss/,'#697050'],[/chocolate|brown|umber/,'#594033'],[/tan|camel|taupe|sand|muted/,'#ad9277'],[/black|charcoal|obsidian|ink|graphite/,'#292a2c'],[/white|ivory|cream|ecru|bone|gum/,'#e0d9c8'],[/grey|gray|slate|stone/,'#8b8986']];
