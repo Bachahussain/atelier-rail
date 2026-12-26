@@ -82,3 +82,21 @@ Use `#/rail/winter/women`, `#/rail/shirts/women`, or `#/rail/footwear/women` to 
 Vite's editable HTML entry is now `src/index.html`. The repository root contains a production snapshot (`index.html`, `assets/`, `garments/`), so the site also works when Pages serves the branch directly instead of the Actions artifact. All paths are relative to the GitHub Pages project subfolder. The app displays a recovery message if its module fails to start, instead of a blank page.
 
 After changing any source or product artwork, run `npm run sync:static` to regenerate the root snapshot, then commit the changes. `npm run build` and `npm run check:static` verify the snapshot in CI before the Pages deployment. Use `npm run dev` for editing, and `npm run preview` to test the regular production build.
+
+## Full-stack commerce v3
+This release keeps the same storefront and introduces individually written product details, a full-screen pan/pinch zoom gallery, Supabase Auth, a database-backed catalog and wishlist, a private role-protected admin dashboard, transactional cash-on-delivery (COD) checkout, order history, discounts and moderated verified-purchase reviews.
+
+### Activate Supabase (new project)
+1. Create a Supabase project in your own organization. Apply `supabase/migrations/202612260001_store.sql` and then `202612260002_catalog.sql` using migrations or the SQL editor. The second migration seeds all 76 concept products with **zero stock** and unverified specifications. Checkout is closed by default.
+2. In Auth URL configuration, use the production site URL `https://bachahussain.github.io/atelier-rail/` and allow redirects to the exact site URL (including password recovery at `?recovery=1`). Configure confirmation email delivery and test account creation/reset. For production set up a suitable SMTP provider.
+3. Configure `public/store-config.json` with the actual project URL and **publishable key** (legacy anon key if necessary). Never commit service-role keys, database passwords, merchant secrets, or SMTP credentials. The publishable key is intentionally public; all private data relies on row-level security.
+4. Run `npm run sync:static`, then commit the updated public config and generated root config with the new snapshot. GitHub Actions builds and validates the deployment.
+5. Sign up for a real store-owner account, confirm the email, then assign administrator privileges from the Supabase SQL editor using the verified user ID: `insert into public.store_admins(user_id) values ('ACTUAL-USER-UUID');`. Do not grant admin privileges through browser state or public user metadata.
+6. Visit `#/admin`. Verify each product's actual price, imagery, materials, dimensions and variants; enter actual stock. Configure delivery country, shipping fee and applicable tax, merchant return policy, and shipping arrangements. Only then enable COD checkout in Settings.
+7. Test a real order using your own approved account and inventory in a test environment. Confirm order status updates, stock decrements, cancellation restoration, and account isolation before launching. The customer pays on delivery; online cards/wallets remain disabled until an eligible merchant account and secure server-side integration are available.
+
+### Security and local testing
+`npm test` runs animation/catalog tests plus a PGlite PostgreSQL-engine integration test using minimal mocked Supabase auth/storage schemas. It verifies RLS, admin gates, server pricing, discounts and taxes, stock reservation, idempotent order requests, price-change rollback and cancellation. It does not replace testing the hosted Supabase Auth/Storage configuration. `npm run check:static` checks generated artifacts after building. No private credentials or live customer records are included.
+
+### Known scope
+The order flow implements real COD when connected and explicitly enabled. Online payments, refunds, automated invoices/email receipts, shipping carrier APIs, tax jurisdiction automation and production merchant policies need additional integration. Dashboard customer and analytics views cover the first 1,000 fetched records; larger catalogs require pagination and reporting queries.

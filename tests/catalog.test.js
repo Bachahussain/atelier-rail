@@ -26,3 +26,7 @@ test('every product has distinct front and back assets, and model color options'
    assert.ok(colorVariants(p).length>=2);
  }
 });
+
+test('all product concepts include detailed descriptions, fit and care',()=>{
+ for(const p of products){assert.ok(p.description.length>85,p.id);assert.ok(p.material.length>20,p.id);assert.ok(p.fit.length>15,p.id);assert.ok(p.care.length>15,p.id);assert.equal(p.detailsVerified,false)}
+});

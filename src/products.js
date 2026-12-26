@@ -28,7 +28,7 @@ export const collections=[
  {id:'footwear',label:'Footwear',title:'Move differently',eyebrow:'THE FOOTWEAR EDIT',description:'Every step considered. Sculptural soles, refined materials and quiet details.',mode:'floating'},
  {id:'accessories',label:'Accessories',title:'The finishing touches',eyebrow:'THE OBJECT EDIT',description:'Small details, thoughtful function. Complete the everyday uniform.',mode:'floating'}
 ];
-export const categoryById=id=>collections.find(c=>c.id===id)||collections[0];
+export const categoryById=id=>collections.find(c=>c.id===id)||collections[0]||{id:'essentials',label:'Collection',title:'Objects to wear',eyebrow:'ATELIER RAIL',description:'',mode:'hanging'};
 const tones=['none','brightness(.72) saturate(.7)','brightness(1.28) saturate(.65)','sepia(.18) hue-rotate(-14deg) saturate(.75)'];
 const bases=[
  ['winter','winter-0','Alpine Puffer','Obsidian',289,'Men','Water-resistant concept shell with quilted insulation.','Puffer coat'],
@@ -64,3 +64,7 @@ products.push(...expanded);
 export const byCollection=(id,gender='All')=>products.filter(p=>p.categoryId===id&&(gender==='All'||p.gender===gender||p.gender==='Unisex'));
 export const productSizes=(p,system='EU')=>p.categoryId==='footwear'?(system==='US'?(p.gender==='Women'?['5','6','7','8','9','10']:['7','8','9','10','11','12']):system==='UK'?(p.gender==='Women'?['3','4','5','6','7','8']:['6','7','8','9','10','11']):(p.gender==='Women'?['36','37','38','39','40','41']:['40','41','42','43','44','45'])):p.categoryId==='trousers'?['28','30','32','34','36','38']:p.categoryId==='accessories'?['One size']:['XS','S','M','L','XL','XXL'];
 export const colorVariants=p=>products.filter(i=>i.model===p.model);
+
+// Establish the same product detail structure for the demo and database seed.
+import {enrichProduct} from './product-details.js';
+products.forEach((p,i)=>products[i]=enrichProduct(p));

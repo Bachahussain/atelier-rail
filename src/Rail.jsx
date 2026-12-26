@@ -3,7 +3,12 @@ import {motion} from 'framer-motion';
 import {ChevronLeft,ChevronRight,MoveHorizontal,ArrowUpRight} from 'lucide-react';
 import {collections,categoryById,byCollection,money} from './products';
 import {wrap,lerp,railTransform} from './physics';
-export default function Rail({onProduct,selected,category='essentials',gender='All'}){
+export default function Rail(props){
+ const items=byCollection(props.category||'essentials',props.gender||'All');
+ if(!items.length)return <section className='page'><h1 className='page-title'>This collection is being curated.</h1><a href='#/collection' className='underlink'>Browse all products</a></section>;
+ return <RailActive {...props}/>;
+}
+function RailActive({onProduct,selected,category='essentials',gender='All'}){
  const collection=categoryById(category), products=byCollection(collection.id,gender), floating=collection.mode==='floating';
  const stage=useRef(null), nodes=useRef([]), hovered=useRef(null), drag=useRef(null), clicked=useRef(false);
  const position=useRef(0), target=useRef(0), speed=useRef(0), width=useRef(0), step=useRef(120);

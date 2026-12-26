@@ -2,7 +2,7 @@ import { cpSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 
 // Both Actions and branch-based Pages use the exact production build.
-const items = ['index.html', 'assets', 'garments'];
+const items = ['index.html', 'assets', 'garments', 'store-config.json'];
 const check = process.argv.includes('--check');
 const compare = (source, target) => {
   const a = readdirSync(source, { withFileTypes: true });
@@ -17,7 +17,7 @@ const compare = (source, target) => {
 for (const item of items) {
   const source = join('dist', item);
   if (check) {
-    if (item === 'index.html') {
+    if (item === 'index.html' || item === 'store-config.json') {
       if (!readFileSync(source).equals(readFileSync(item))) throw new Error('Static index is stale');
     } else compare(source, item);
   } else {

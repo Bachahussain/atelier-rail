@@ -1,0 +1,6 @@
+{
+  "supabaseUrl": "",
+  "supabasePublishableKey": "",
+  "onlinePayments": false,
+  "currency": "USD"
+}
