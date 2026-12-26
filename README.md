@@ -136,3 +136,5 @@ The lookbook and styling room share a single direct-manipulation editor. Gender-
 ### Virtual boutique Studio
 
 The Studio route (`#/studio`) now presents an original architectural room photograph with two live, shoppable garment racks. Each rail glides continuously with gentle hanger swing and depth turns; hover/focus or the pause button stops movement, and selecting a piece opens its product detail. Mobile visitors can switch between enlarged views of the coat and shirt bays. The interior décor is illustrative, not additional purchasable inventory. The classic home rail is unchanged.
+
+The Studio uses a full-bleed responsive stage, a compact toolbar, and aspect-ratio-preserving room/garment scaling. Wide displays show both bays; portrait displays offer full-width coat and shirt views. On ultrawide screens a minimum stage height prevents the racks and footwear shelves from being cropped away.

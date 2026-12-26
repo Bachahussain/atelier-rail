@@ -422,3 +422,41 @@ body{background:var(--paper);color:var(--ink)}
 .boutique-rack-shirts .boutique-garment{width:68%}
 @media(min-width:761px){.boutique-heading,.boutique-viewport,.boutique-underbar{width:min(100%,120svh);margin-inline:auto}}
 @media(max-width:760px){.view-coats .boutique-rack-shirts,.view-shirts .boutique-rack-coats{display:none}}
+
+/* Full-bleed Studio: scale the room and its interactive rails as one scene.
+   On ultrawide screens retain enough room height to keep the shelf and garments visible. */
+.boutique-page{max-width:none;width:100%;margin:0;padding:0 0 48px}
+.boutique-heading{width:100%;margin:0;padding:13px clamp(16px,3.6vw,64px);align-items:center;gap:20px;min-height:76px}
+.boutique-heading h1{font-size:clamp(28px,3vw,45px);line-height:1;letter-spacing:-.06em;margin:4px 0 0}
+.boutique-heading .eyebrow{font-size:9px}
+.boutique-intro{max-width:none;flex-direction:row;align-items:center;gap:18px}
+.boutique-intro p{max-width:310px;font-size:12px;line-height:1.4}
+.boutique-pause{white-space:nowrap;flex-shrink:0}
+.boutique-viewport{--studio-height:max(44vw,calc(100svh - 151px));width:100%;height:var(--studio-height);aspect-ratio:auto;margin:0;border-radius:0}
+.boutique-scene{position:absolute;left:50%;top:50%;width:max(100%,calc(var(--studio-height) * 1.5));height:auto;aspect-ratio:3/2;transform:translate(-50%,-50%)}
+.boutique-interior{object-fit:contain}
+.boutique-underbar{width:100%;margin:0;padding:18px clamp(16px,3.6vw,64px) 23px}
+.boutique-story{padding-inline:20px}
+/* In portrait, give each rack a full-height viewport with a dedicated bay switch.
+   Both the photograph and garment layers retain their exact 3:2 coordinates. */
+@media(max-width:760px),(max-aspect-ratio:5/4){
+ .boutique-heading{display:flex;padding:11px 16px;min-height:62px;gap:10px}
+ .boutique-heading h1{font-size:34px;margin-top:4px}
+ .boutique-intro{margin:0;display:flex;gap:0;flex-shrink:0}
+ .boutique-intro p{display:none}
+ .boutique-pause{padding:8px 10px;font-size:10px;gap:5px}
+ .boutique-mobile-tabs{display:flex;gap:8px;margin:0;padding:0 14px 9px}
+ .boutique-mobile-tabs button{flex:1;padding:9px 8px;border:1px solid var(--line);border-radius:24px;font-size:12px}
+ .boutique-mobile-tabs button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+ .boutique-viewport{--studio-height:max(380px,calc(100svh - 188px));height:var(--studio-height);width:100%;aspect-ratio:auto}
+ .boutique-scene{width:max(187.5%,calc(var(--studio-height)*1.5));top:50%;left:50%;height:auto;transition:transform .55s cubic-bezier(.22,.68,.23,1)}
+ .view-coats .boutique-scene{transform:translate(-27.275%,-50%)}
+ .view-shirts .boutique-scene{transform:translate(-72.975%,-50%)}
+ .view-coats .boutique-rack-shirts,.view-shirts .boutique-rack-coats{display:none}
+ .boutique-underbar{flex-direction:column;align-items:flex-start;gap:12px}
+}
+@media(max-width:760px){
+ .boutique-viewport{--studio-height:max(300px,calc(100svh - 226px - env(safe-area-inset-bottom)))}
+}
+@media(max-width:360px){.boutique-heading h1{font-size:28px}.boutique-heading .eyebrow{font-size:8px}}
+@media(prefers-reduced-motion:reduce){.boutique-scene{transition:none}}
