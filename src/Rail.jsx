@@ -1,0 +1,63 @@
+import {useEffect,useRef,useState} from 'react';
+import {motion} from 'framer-motion';
+import {ChevronLeft,ChevronRight,MoveHorizontal,ArrowUpRight} from 'lucide-react';
+import {products,money} from './products';
+import {wrap,lerp,railTransform} from './physics';
+export default function Rail({onProduct,selected}){
+ const stage=useRef(null), nodes=useRef([]), hovered=useRef(null), drag=useRef(null), clicked=useRef(false);
+ const position=useRef(0), target=useRef(0), speed=useRef(0), width=useRef(0), step=useRef(120);
+ const [focus,setFocus]=useState(products[0]); const shown=useRef(products[0].id);
+ const [active,setActive]=useState(false);
+ useEffect(()=>{
+   const el=stage.current; let frame,last=0; 
+   // Width is measured only on resize, not each animation frame.
+   const resize=()=>{width.current=el.clientWidth;step.current=Math.max(84,Math.min(153,width.current/8.4));};
+   resize();const observer=new ResizeObserver(resize);observer.observe(el);
+   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+   const wheel=e=>{e.preventDefault(); const movement=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY; target.current-=movement*(e.deltaMode===1?14:1)*.6;speed.current=0;};
+   el.addEventListener('wheel',wheel,{passive:false});
+   const tick=(time)=>{
+     let dt=Math.min(2,(time-last)/16.667||1);last=time;
+     if(!drag.current){target.current+=speed.current*dt;speed.current*=Math.pow(.94,dt);if(!reduced&&!hovered.current)target.current-=.16*dt;}
+     // Frame-rate-independent lerp: .08 at 60Hz. No React renders in the hot loop.
+     const old=position.current;position.current=lerp(old,target.current,reduced?1:1-Math.pow(1-(hovered.current ? .045 : .08),dt));
+     const velocity=position.current-old, span=step.current*products.length; let nearest=Infinity,center=products[0];
+     nodes.current.forEach((node,i)=>{
+       if(!node)return;
+       const x=wrap(i*step.current+position.current+span/2,span)-span/2+width.current/2;
+       const near=Math.abs(x-width.current/2);if(near<nearest){nearest=near;center=products[i];}
+       const f=railTransform(x,width.current,velocity,hovered.current===products[i].id);
+       node.style.transform=`translate3d(${x}px,${f.y}px,0) rotateZ(${f.swing}deg) rotateY(${f.angle}deg) scale(${f.scale*f.scaleX},${f.scale})`;
+       node.style.opacity=f.opacity;node.style.zIndex=String(Math.round(100-near/width.current*100));
+       node.style.visibility=near>width.current/2+180?'hidden':'visible';
+     });
+     const display=products.find(p=>p.id===hovered.current)||center;
+     if(shown.current!==display.id){shown.current=display.id;setFocus(display);}
+     // Avoid unbounded numerical drift over long sessions.
+     if(Math.abs(position.current)>100000){const shift=Math.trunc(position.current/span)*span;position.current-=shift;target.current-=shift;}
+     frame=requestAnimationFrame(tick);
+   };frame=requestAnimationFrame(tick);
+   return()=>{cancelAnimationFrame(frame);observer.disconnect();el.removeEventListener('wheel',wheel)};
+ },[]);
+ const pointerDown=e=>{if(e.button!==0)return;drag.current={id:e.pointerId,x:e.clientX,last:e.clientX,time:performance.now(),moved:false};clicked.current=false;speed.current=0;};
+ const pointerMove=e=>{const d=drag.current;if(!d||d.id!==e.pointerId)return;const dx=e.clientX-d.last;const now=performance.now();if(Math.abs(e.clientX-d.x)>5&&!d.moved){d.moved=true;stage.current.setPointerCapture(e.pointerId);setActive(true);hovered.current=null;}
+   if(d.moved){target.current+=dx;speed.current=Math.max(-24,Math.min(24,dx/Math.max(8,now-d.time)*16.667));}d.last=e.clientX;d.time=now;};
+ const pointerEnd=e=>{if(!drag.current)return;clicked.current=drag.current.moved;if(performance.now()-drag.current.time>90)speed.current=0;drag.current=null;setActive(false);if(stage.current.hasPointerCapture(e.pointerId))stage.current.releasePointerCapture(e.pointerId);};
+ const shift=direction=>{target.current+=direction*step.current;speed.current=0;};
+ return <section className="rail-page" aria-label="Interactive clothing collection">
+    <div className="rail-header"><p className="eyebrow">NEW COLLECTION <span className="sep">|</span> PREMIUM STREETWEAR</p><h1>Objects to wear<span>.</span></h1><p className="edition">COLLECTION 01 — THE EVERYDAY UNIFORM</p></div>
+    <div ref={stage} className={'rail-stage '+(active?'grabbing':'')} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd} onPointerLeave={e=>{if(!active)pointerEnd(e)}} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();shift(e.key==='ArrowLeft'?1:-1)}}} tabIndex={0} aria-label="Drag, swipe, scroll or use the arrow keys to browse fifteen garments">
+      <div className="rail-bar"/><div className="rail-ruler"><span>01</span><span>15</span></div>
+      {products.map((p,i)=><div key={p.id} ref={el=>nodes.current[i]=el} className="rail-item">
+        <motion.button layoutId={'garment-'+p.id} className="garment-button" aria-label={p.name+', '+money(p.price)} onPointerEnter={e=>{if(e.pointerType==='mouse'&&!drag.current)hovered.current=p.id}} onPointerLeave={()=>{if(hovered.current===p.id)hovered.current=null}} onFocus={()=>{hovered.current=p.id;target.current=-i*step.current}} onBlur={()=>hovered.current=null} onClick={()=>{if(!clicked.current)onProduct(p);clicked.current=false}}>
+          <img src={p.front} alt={p.name} draggable="false" style={{filter:p.filter}}/><span className="price-tag">{money(p.price).replace('.00','')}</span>
+        </motion.button>
+      </div>)}
+    </div>
+    <div className="rail-footer">
+      <div className="current"><p className="eyebrow">NOW VIEWING <span>{focus.id} / 15</span></p><h2>{focus.name}</h2><div>{money(focus.price)} <span className="muted">· {focus.color}</span></div></div>
+      <div className="rail-controls"><div className="control-buttons"><button aria-label="Previous garment" onClick={()=>shift(1)}><ChevronLeft size={18}/></button><span className="position-line"><i style={{width:`${Number(focus.id)/15*100}%`}}/></span><button aria-label="Next garment" onClick={()=>shift(-1)}><ChevronRight size={18}/></button></div><p><MoveHorizontal size={13}/> DRAG OR SCROLL TO EXPLORE</p></div>
+      <div className="rail-description"><p>Crafted in heavyweight fleece.<br/>Cut oversized. Made to last.</p><a href="#/collection">Shop the Collection <ArrowUpRight size={15}/></a></div>
+    </div>
+ </section>;
+}
