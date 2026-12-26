@@ -109,3 +109,14 @@ The rail uses `requestAnimationFrame` and modular positions (no native horizonta
 
 The VIP catalog adds 32 independent original concept silhouettes and 32 alternate color studies. `src/vip-catalog.js` contains descriptions, fit and material notes; `202612260003_vip_catalog.sql` adds the records without overwriting existing products or stock. Concept images/specifications and alternate color filters must be verified against actual merchandise before sale. New products start with zero stock.
 
+
+## VELMORA storefront upgrade
+
+The public storefront is now branded **VELMORA**. The repository and Pages URL retain their existing paths so bookmarks and the Supabase integration continue to work.
+
+- The original homepage is unchanged structurally; category showrooms have cinematic arrivals and gentle garment swing.
+- Search is a ranked local-catalog search with synonym matching, product thumbnails, recent searches and price/color/size/category filters. No external AI service or search-history transmission.
+- Product pages include complementary outfit recommendations, front/back thumbnails, a magnified material-detail crop and full-screen zoom.
+- The fit assistant uses clearly labeled illustrative charts; replace these with verified measurements before accepting orders.
+- Footwear packing is CSS spatial animation using front/back artwork, an open carton, tissue, and a closing lid. It is not a true scanned 3D shoe model.
+- The existing Supabase inventory verification and real-checkout protections are unchanged.

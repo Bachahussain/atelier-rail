@@ -28,7 +28,7 @@ export const collections=[
  {id:'footwear',label:'Footwear',title:'Move differently',eyebrow:'THE FOOTWEAR EDIT',description:'Every step considered. Sculptural soles, refined materials and quiet details.',mode:'floating'},
  {id:'accessories',label:'Accessories',title:'The finishing touches',eyebrow:'THE OBJECT EDIT',description:'Small details, thoughtful function. Complete the everyday uniform.',mode:'floating'}
 ];
-export const categoryById=id=>collections.find(c=>c.id===id)||collections[0]||{id:'essentials',label:'Collection',title:'Objects to wear',eyebrow:'ATELIER RAIL',description:'',mode:'hanging'};
+export const categoryById=id=>collections.find(c=>c.id===id)||collections[0]||{id:'essentials',label:'Collection',title:'Objects to wear',eyebrow:'VELMORA',description:'',mode:'hanging'};
 const tones=['none','brightness(.72) saturate(.7)','brightness(1.28) saturate(.65)','sepia(.18) hue-rotate(-14deg) saturate(.75)'];
 const bases=[
  ['winter','winter-0','Alpine Puffer','Obsidian',289,'Men','Water-resistant concept shell with quilted insulation.','Puffer coat'],

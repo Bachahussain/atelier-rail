@@ -22,6 +22,6 @@ const descriptions = {
  'extras-3':['A compact crossbody bag with a clean body, adjustable-looking strap and understated proportions. An everyday accessory for your essentials.','Smooth leather-look concept; verify dimensions and closure.','One-size concept; actual capacity pending.']
 };
 export function enrichProduct(p){
- const [story,material,fit]=descriptions[p.model]||[p.description||'A considered piece from Atelier Rail.', 'Material information will be confirmed by the merchant.', 'Check the size guide before purchase.'];
+ const [story,material,fit]=descriptions[p.model]||[p.description||'A considered piece from Velmora.', 'Material information will be confirmed by the merchant.', 'Check the size guide before purchase.'];
  return {...p,description:p.descriptionDetailed||story+' Presented in '+p.color.toLowerCase()+'.',material:p.material||material,fit:p.fit||fit,care:p.care||(p.categoryId==='footwear'?'Brush gently with a soft dry cloth; follow the actual care label.':'Follow the actual care label; avoid harsh cleaning agents.'),detailsVerified:p.detailsVerified??false};
 }
