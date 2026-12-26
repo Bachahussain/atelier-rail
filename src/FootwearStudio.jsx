@@ -21,11 +21,11 @@ export default function FootwearStudio({products,onProduct,selected}){
  const schedule=()=>{if(requested.current)return;requested.current=true;frame.current=requestAnimationFrame(()=>{requested.current=false;draw()})};
  useEffect(()=>{let el=canvas.current;try{renderer.current=createRoomRenderer(el,catalog);draw()}catch(e){console.warn('Footwear room:',e);setBlocked(true);return}const ro=new ResizeObserver(schedule);ro.observe(el);return()=>{ro.disconnect();cancelAnimationFrame(frame.current);renderer.current=null;requested.current=false}},[catalog]);
  useEffect(schedule,[view,full]);
- useEffect(()=>{if(!tour||selected||concept||matchMedia('(prefers-reduced-motion: reduce)').matches)return;let t=0;const id=setInterval(()=>{t+=.075;setView(v=>({...v,yaw:Math.sin(t)*23}))},100);return()=>clearInterval(id)},[tour,selected,concept]);
+ useEffect(()=>{if(!tour||selected||concept||matchMedia('(prefers-reduced-motion: reduce)').matches)return;let t=0;const id=setInterval(()=>{t+=.075;setView(v=>({...v,yaw:Math.sin(t)*18}))},100);return()=>clearInterval(id)},[tour,selected,concept]);
  useEffect(()=>{if(!full)return;const listener=e=>{if(e.key==='Escape')setFull(false)};document.addEventListener('keydown',listener);const previous=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{document.removeEventListener('keydown',listener);document.body.style.overflow=previous}},[full]);
  const choose=id=>{setTour(false);setZone(id);setView({...roomView(id),rotation:.5});setCurrent(null)};
  const changeYaw=delta=>{setTour(false);setView(v=>({...v,yaw:clamp(v.yaw+delta,-43,43)}))};
- const zoom=delta=>{setTour(false);setView(v=>({...v,zoom:clamp(v.zoom+delta,.78,1.75)}))};
+ const zoom=delta=>{setTour(false);setView(v=>({...v,zoom:clamp(v.zoom+delta,.78,2.05)}))};
  const open=p=>{setTour(false);setFull(false);setCurrent(p);p.style?setConcept(p):onProduct(p)};
  const hit=e=>{const rect=canvas.current.getBoundingClientRect(),x=(e.clientX-rect.x)/rect.width*100,y=(e.clientY-rect.y)/rect.height*100;let best=null,d=5.3;for(const t of tokens.current){const dd=Math.hypot(t.x-x,(t.y-y)*rect.height/rect.width);if(dd<d){d=dd;best=t}}return best};
  const pointerDown=e=>{if(e.button!==0)return;setTour(false);drag.current={x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false};e.currentTarget.setPointerCapture(e.pointerId)};

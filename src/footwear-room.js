@@ -19,7 +19,7 @@ function disk(r,h,n=36){
  const out=[];const vertex=(ang,y,norm)=>[r*Math.cos(ang),y,r*Math.sin(ang),...norm,0,0];for(let i=0;i<n;i++){let a=i/n*2*PI,b=(i+1)/n*2*PI,lo=-h/2,hi=h/2,na=[Math.cos(a),0,Math.sin(a)],nb=[Math.cos(b),0,Math.sin(b)];const p=vertex(a,lo,na),q=vertex(b,lo,nb),s=vertex(a,hi,na),t=vertex(b,hi,nb);out.push(...p,...q,...t,...p,...t,...s);for(const [y,ny] of [[lo,-1],[hi,1]])out.push(0,y,0,0,ny,0,.5,.5,...vertex(a,y,[0,ny,0]),...vertex(b,y,[0,ny,0]));}return out
 }
 const cylinder=disk(1,1,28),flute=disk(1,1,8);
-const palette={wall:rgb('#e9ded2'),side:rgb('#d4c3b0'),floor:rgb('#ddcbb7'),white:rgb('#fff8ed'),wood:rgb('#b58d64'),gold:rgb('#b79a73'),dark:rgb('#69615b'),light:rgb('#f6e6bc'),rose:rgb('#e5c8ba'),plant:rgb('#677758')};
+const palette={wall:rgb('#f7ece0'),side:rgb('#ead8c6'),floor:rgb('#e9d7c3'),white:rgb('#fff8ed'),wood:rgb('#b58d64'),gold:rgb('#b79a73'),dark:rgb('#69615b'),light:rgb('#f6e6bc'),rose:rgb('#e5c8ba'),plant:rgb('#677758')};
 export const sandalConcepts=[
  {id:'studio-sandal-01',name:'Luna Strappy',color:'Champagne',kind:'Strappy sandal',style:'strappy',hex:'#d0b096',description:'Fine crossover straps, a curved footbed and a slim sculptural heel.'},
  {id:'studio-sandal-02',name:'Mira Mule',color:'Ivory',kind:'Block-heel sandal',style:'mule',hex:'#efe6d8',description:'A softly squared toe, a wide upper strap and a sculptural block heel.'},
@@ -31,7 +31,7 @@ export const sandalConcepts=[
  {id:'studio-sandal-08',name:'Sienna',color:'Cocoa',kind:'Block-heel sandal',style:'mule',hex:'#785442',description:'An earthy sculptural mule with a broad strap and stable block heel.'},
 ];
 export const roomZones=[{id:'round',name:'Circular atelier',type:'Rotating circular display',desc:'A tiered ivory tower for refined footwear.'},{id:'tree',name:'Sneaker gallery',type:'Sculptural steel stand',desc:'A floating display of selected sneakers and runners.'},{id:'table',name:'The sandal salon',type:'Decorative pedestal tables',desc:'An elegant arrangement of women’s sandals and heels.'},{id:'wall',name:'The wall edit',type:'Illuminated wall shelving',desc:'Champagne-trimmed shelves with a curated footwear edit.'}];
-export const roomView=(zone)=>({round:{yaw:-19,zoom:1.2,x:-3.6},tree:{yaw:0,zoom:1.16,x:-.05},table:{yaw:17,zoom:1.2,x:3.7},wall:{yaw:0,zoom:1.1,x:0},all:{yaw:-8,zoom:1,x:0}}[zone]||{yaw:0,zoom:1,x:0});
+export const roomView=(zone)=>({round:{yaw:-8,zoom:1.65,x:-3.8},tree:{yaw:0,zoom:1.55,x:-.5},table:{yaw:9,zoom:1.65,x:3.8},wall:{yaw:0,zoom:1.2,x:0},all:{yaw:-5,zoom:1,x:0}}[zone]||{yaw:0,zoom:1,x:0});
 const modelCache=new Map();
 function sneaker(p){
  const st=shoeStyle(p),c=st.upper,high=st.boot?.99:.65,sole=st.runner?.19:.13,base=[[-1.28,.13],[-1.14,.34],[-.65,.36],[0,.35],[.55,.44],[1.04,.4],[1.27,.10]],parts=[];
@@ -48,7 +48,7 @@ function sandal(p){
  const c=rgb(p.hex),sole=rgb('#94795d'),heel=p.style==='flat'?.06:p.style==='mule'?.43:.64,parts=[],add=(data,color)=>parts.push({data,color});
  // Contoured footbed curves down from the heel to the toe.
  const profile=[[-1.12,.14,heel,heel+.07],[-1,.28,heel,heel+.09],[-.64,.30,heel*.79,heel*.79+.08],[-.16,.31,heel*.43,heel*.43+.09],[.34,.43,.055,.14],[.76,.42,.04,.13],[1.10,p.style==='pump'?.12:.29,.04,.12],[1.18,.04,.05,.11]];
- add(loft(profile,.50,16),sole);add(loft(profile.map(([x,w,l,h])=>[x,w*.96,h-.025,h+.018]),.68,16),shade(c,1.1));
+ add(loft(profile,.50,18),shade(c,.9));
  if(p.style!=='flat'){let block=p.style==='mule';add(loft([[-1.08,block?.21:.055,.015,heel+.06],[-.94,block?.23:.08,.015,heel+.06],[-.76,block?.22:.06,.015,heel*.86]],.48,12),shade(c,.65))}
  if(p.style==='pump'){
   add(loft([[.05,.22,.11,.31],[.38,.39,.10,.43],[.75,.37,.10,.33],[1.1,.10,.10,.16]],.76,16),c);
@@ -79,15 +79,16 @@ function scene(catalog,rotation){
  };
  // Architecture: blush plaster, wood floor, recessed framed wall shelving,
  // perimeter champagne trim and a softly illuminated back wall.
- cube(0,-.08,0,15,.16,9,palette.floor,true);
- cube(0,2.85,-4.5,15,5.7,.16,palette.wall,true);
- cube(-7.5,2.85,-.5,.16,5.7,8,palette.side,true);
- cube(7.5,2.85,-.5,.16,5.7,8,palette.side,true);
+ cube(0,-.08,3.0,18,.16,15,palette.floor,true);
+ cube(0,3.6,-4.5,18,7.2,.16,palette.wall,true);
+ cube(-9,3.6,3.0,.16,7.2,15,palette.side,true);
+ cube(9,3.6,3.0,.16,7.2,15,palette.side,true);
+ cube(0,7.16,3.0,18,.12,15,palette.white,true);
  cube(0,.07,-4.35,14.8,.14,.13,palette.wood);
  for(let x=-6;x<=6;x+=3)cube(x,2.6,-4.36,.04,5.1,.07,palette.gold);
  // Fine floor seams, cast shadows and brass-framed wall cabinetry.
- for(let x=-6;x<7;x+=1.8)cube(x,.007,.1,.012,.012,8.5,shade(palette.floor,.88),true);
- for(let z=-3;z<4;z+=1.55)cube(0,.008,z,14.9,.011,.012,shade(palette.floor,.91),true);
+ for(let x=-8;x<9;x+=1.8)cube(x,.007,3.1,.012,.012,14.9,shade(palette.floor,.93),true);
+ for(let z=-3;z<11;z+=1.55)cube(0,.008,z,17.9,.011,.012,shade(palette.floor,.94),true);
  cube(0,5.35,-4.15,14.9,.11,.48,palette.white);
  for(let x=-5.6;x<7;x+=2.8){cube(x,5.19,-4.04,.40,.11,.30,palette.gold);cube(x,5.13,-4.03,.31,.05,.24,palette.light)}
  marks.push({text:'VELMORA',sub:'F O O T W E A R   A T E L I E R',x:0,y:4.98,z:-4.24,w:4.6,h:.55});
@@ -96,10 +97,13 @@ function scene(catalog,rotation){
  cube(wallX,2.30,wallZ,10.25,4.25,.20,palette.white);
  for(let x of [-4.65,-1.25,2.25,5.65])cube(x,2.32,wallZ+.48,.075,4.31,.10,palette.gold);
  for(let i=0;i<4;i++){
-  let y=.45+i*.99;cube(wallX,y,wallZ+.48,10.25,.11,.95,palette.white);cube(wallX,y-.045,wallZ+.99,10.25,.055,.045,palette.gold);
+  let y=.45+i*.99;cube(wallX,y,wallZ+.48,10.25,.11,.95,palette.white);cube(wallX,y-.045,wallZ+.99,10.25,.055,.045,palette.gold);cube(wallX,y-.071,wallZ+.82,10.10,.026,.065,palette.light);
   for(let j=0;j<3;j++){let p=catalog.wall[(i*3+j)%catalog.wall.length];pair(p,-3.1+j*3.1,y+.06,wallZ+.61,-.37,.48,'wall',true)}
  }
  cube(wallX,4.34,wallZ+.48,10.25,.12,.95,palette.gold);
+ // Flanking brass arches, reminiscent of a warm physical boutique.
+ for(const ax of [-6.15,6.8]){let p=[[ax-.82,.24,-4.3],[ax-.82,3.72,-4.3]];for(let i=0;i<=16;i++){let a=PI-i*PI/16;p.push([ax+.82*Math.cos(a),3.72+.88*Math.sin(a),-4.3])}p.push([ax+.82,.24,-4.3]);add(tube(p,.045,8),I,palette.gold)}
+
  // 1. Round tower with central column and raised ivory shelves.
  const rx=-4.75,rz=.20;
  shadow(rx,.01,rz,1.5,1.1);cyl(rx,.085,rz,1.29,.15,palette.gold);cyl(rx,.17,rz,1.25,.13,palette.white);cyl(rx,1.95,rz,.11,3.6,palette.gold);
@@ -130,7 +134,7 @@ export function createRoomRenderer(canvas,catalog){
  const render=({yaw=-8,zoom=1,x=0,rotation=.5}={})=>{
   let w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return [];
   const dpr=Math.min(devicePixelRatio||1,1.35);if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}w=canvas.width;h=canvas.height;
-  const a=yaw*PI/180,aspect=w/h,dist=20.5*Math.max(1,1.57/aspect)/zoom,target=[x,2.05,-.30],eye=[x+Math.sin(a)*dist,7.3*Math.max(1,1.2/aspect)/zoom,Math.cos(a)*dist],ez=norm(sub(eye,target)),ex=norm(cross([0,1,0],ez)),ey=cross(ez,ex),f=h/(2*Math.tan(.35));
+  const a=yaw*PI/180,aspect=w/h,dist=16.6*Math.max(1,1.65/aspect)/zoom,target=[x,2.65,-.30],eye=[x+Math.sin(a)*dist,5.25+Math.max(0,1.2/aspect-1)*.65,Math.cos(a)*dist],ez=norm(sub(eye,target)),ex=norm(cross([0,1,0],ez)),ey=cross(ez,ex),f=h/(2*Math.tan(.35));
   const project=p=>{let v=sub(p,eye),depth=-dot(v,ez);return [w/2+dot(v,ex)*f/depth,h/2-dot(v,ey)*f/depth,depth]};
   if(!prepared||previousRotation!==rotation){
    prepared=scene(catalog,rotation);previousRotation=rotation;
@@ -138,16 +142,18 @@ export function createRoomRenderer(canvas,catalog){
    for(const {data,m,color,background} of prepared.geometry){
     for(let i=0;i<data.length;i+=24){
      const v=[],n=[0,0,0];for(let j=i;j<i+24;j+=8){v.push(pos(m,data[j],data[j+1],data[j+2]));n[0]+=data[j+3];n[1]+=data[j+4];n[2]+=data[j+5]}
-     const N=normal(m,...n),c=v[0].map((x,k)=>(x+v[1][k]+v[2][k])/3),light=.63+.37*Math.max(0,dot(N,L)),fill='rgb('+color.map(x=>Math.round(255*clamp(x*light,0,1))).join(',')+')';
+     const N=normal(m,...n),c=v[0].map((x,k)=>(x+v[1][k]+v[2][k])/3),light=(background?.84:.73)+(background?.16:.27)*Math.max(0,dot(N,L)),fill='rgb('+color.map(x=>Math.round(255*clamp(x*light,0,1))).join(',')+')';
      worldFaces[background?1:0].push({v,N,c,fill});
     }
    }
   }
   const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#f6eee9');bg.addColorStop(1,'#d3bcaa');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
   const poly=(p,color)=>{ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)ctx.lineTo(p[i][0],p[i][1]);ctx.closePath();ctx.fillStyle=color;ctx.strokeStyle=color;ctx.lineWidth=.55;ctx.fill();ctx.stroke()};
+  const depthOf=p=>-dot(sub(p,eye),ez);
+  const nearClip=vertices=>{if(vertices.every(p=>depthOf(p)>.2))return vertices;const clipped=[];for(let i=0;i<vertices.length;i++){const a=vertices[i],b=vertices[(i+1)%vertices.length],da=depthOf(a),db=depthOf(b);if(da>.2)clipped.push(a);if((da>.2)!==(db>.2)){let t=(.2-da)/(db-da);clipped.push(a.map((x,j)=>x+(b[j]-x)*t))}}return clipped};
   const list=(background)=>{let faces=[];for(const {v,N,c,fill} of worldFaces[background?1:0]){
-    if(dot(N,sub(eye,c))<-.02)continue;const p=v.map(project);if(p.every(q=>q[0]<0)||p.every(q=>q[0]>w)||p.every(q=>q[1]<0)||p.every(q=>q[1]>h))continue;
-    const depth=(p[0][2]+p[1][2]+p[2][2])/3;faces.push({p,depth,fill})
+    if(dot(N,sub(eye,c))<-.02)continue;const clipped=nearClip(v);if(clipped.length<3)continue;const p=clipped.map(project);if(p.every(q=>q[0]<0)||p.every(q=>q[0]>w)||p.every(q=>q[1]<0)||p.every(q=>q[1]>h))continue;
+    const depth=p.reduce((sum,q)=>sum+q[2],0)/p.length;faces.push({p,depth,fill})
   }return faces.sort((a,b)=>b.depth-a.depth)};
   for(const f of list(true))poly(f.p,f.fill);
   for(const s of prepared.shadows){const p=project([s.x,s.y,s.z]),edge=project([s.x+s.rx,s.y,s.z]),r=Math.max(4,Math.abs(edge[0]-p[0]));ctx.save();ctx.translate(p[0],p[1]);ctx.scale(1,.35);const g=ctx.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,'#64503e36');g.addColorStop(1,'#64503e00');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,PI*2);ctx.fill();ctx.restore()}

@@ -566,3 +566,12 @@ body{background:var(--paper);color:var(--ink)}
  .sandal-model.large{height:300px}
  .sandal-copy{padding:25px;gap:10px}
 }
+/* Keep the boutique dominant in the first viewport, and center the detail
+   modal consistently even when the shopper has scrolled the catalog. */
+.footroom-page{background:var(--paper)}
+.footroom-heading{padding-top:clamp(24px,3.2vw,48px)}
+.footroom-heading h1{font-size:clamp(40px,5.5vw,82px)}
+.footroom-stage{height:clamp(490px,74svh,920px)}
+.footroom-full{height:100dvh}
+.sandal-dialog{position:fixed;inset:0;margin:auto;background:var(--paper);border-radius:6px;box-shadow:0 24px 80px #251c1855}
+@media(max-width:750px){.footroom-heading h1{font-size:clamp(38px,10vw,57px)}.footroom-stage{height:clamp(390px,58svh,530px)}.footroom-full{height:100dvh}}
