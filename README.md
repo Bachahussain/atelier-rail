@@ -1,0 +1,74 @@
+# ATELIER RAIL
+An original premium streetwear storefront with a continuous, physical-feeling clothing rack. Built as a multi-route React single-page application.
+
+## Run locally (Windows, macOS, Linux)
+Install Node.js 22 or newer and Git, then open this folder inside VS Code. Open Terminal and run:
+
+```bash
+npm ci
+npm run dev
+```
+Open the localhost URL printed by Vite (usually http://localhost:5173). Save a source file to see changes immediately.
+
+```bash
+npm test       # animation math unit tests
+npm run build  # optimized app in dist/
+npm run preview # preview the production build
+```
+
+## Learn the stack
+| Technology | Why we use it |
+|---|---|
+| React | Components, route state, product state, size selection, cart |
+| Tailwind CSS 4 | Utility classes for layout, spacing and responsive presentation |
+| CSS | Custom rail positioning, design system, responsive media queries and 3D styles |
+| Framer Motion | Shared layoutId transitions, product flip, overlays and cart drawer |
+| Vite | Fast local development and optimized production bundle |
+| JavaScript | Wraparound mathematics, interpolation, pointer events, data and cart logic |
+| Lucide | Lightweight consistent icon components |
+| Inter | Locally bundled typeface, no third-party font request |
+| Git / GitHub | Commits, code history, collaboration and Pages deployment |
+
+## Source map
+- `src/main.jsx` — app shell, hash routes, page components, cart and dialogs.
+- `src/Rail.jsx` — requestAnimationFrame animation loop, pointer/wheel controls, keyboard browsing.
+- `src/physics.js` — pure reusable interpolation and transform functions.
+- `src/products.js` — all fifteen product concepts, variant colors and prices.
+- `src/style.css` — visual system and media queries.
+- `public/garments/` — eight generated transparent WebP product assets (front/back pairs), used for 15 variations.
+- `tests/physics.test.js` — verifies the core geometry and interpolation.
+- `.github/workflows/deploy.yml` — GitHub Pages deployment pipeline.
+
+## How the clothing rail works
+No horizontal scroll container is used. Each garment is absolutely positioned and updated through a single animation frame loop.
+
+1. **Input:** Pointer movement updates the target x-position. Wheel and trackpad events change that same target. A release retains velocity and applies a 0.94 decay per 60 Hz frame.
+2. **Smooth glide:** `current = lerp(current, target, .08)`. The code adjusts the coefficient to elapsed time, helping maintain consistent motion across different screen refresh rates. Hover reduces the coefficient and suspends the slow idle drift.
+3. **Infinite wrap:** Every object's x-position is wrapped with modulo arithmetic against the total rail length, so the same 15 DOM nodes circulate forever.
+4. **Depth:** The normalized distance from screen center is clamped to [-1,1]. As it approaches either edge, Y rotation goes toward ±75°, scale approaches 0.85 and horizontal scale approaches 0.35. The center scales to 1.15. Small translateY and velocity-dependent swing add physicality.
+5. **Performance:** DOM refs receive compositor-friendly transforms and opacity; React is updated only when the viewed item changes. A ResizeObserver updates rail measurements only on resizing. Reduced-motion users get no automatic motion.
+6. **Product detail:** Framer Motion shares a layoutId between a selected rail item and the detail visual. A two-faced CSS 3D flip displays separate front/back assets.
+7. **Cart:** React state merges products of the same size; quantity updates recalculate subtotal immediately. Local storage retains the bag after refresh.
+
+Actual frame rate depends on hardware, browser, viewport and device thermal limits; the animation targets smooth 60 Hz rather than guaranteeing 60 fps.
+
+## Routes
+`#/home` rail, `#/collection` searchable/filterable product list, `#/product/01` through `#/product/15`, `#/studio`, `#/contact`, `#/account`, and `#/checkout`. Hash routes work on static hosting, including a GitHub project subpath, without rewrite rules.
+
+## Deploy on GitHub Pages
+1. Create a public GitHub repository called atelier-rail. Initialize with README if you want to use the connector or create it empty if pushing from the terminal.
+2. Commit the source (do not commit node_modules or secrets). For an empty repository:
+```bash
+git init -b main
+git add .
+git commit -m "Build Atelier Rail storefront and infinite clothing rail"
+git remote add origin https://github.com/YOUR-USERNAME/atelier-rail.git
+git push -u origin main
+```
+If the repository already has commits, clone it first and copy this project's files into the clone before committing; do not force-push.
+3. Open Settings > Pages > Build and deployment. Select GitHub Actions as source.
+4. From Actions, run “Deploy to GitHub Pages” if it has not run automatically. The workflow installs dependencies, tests, builds, uploads dist and deploys.
+5. Open the verified site URL shown in the Pages settings.
+
+## Production limitations
+This is a frontend portfolio/demo, not a live business. The collection and pricing are sample content, not verified inventory. The contact, account and checkout experiences validate locally only; no payment, real order, shipping quotation, emails or authentication is implemented. For production connect a commerce platform such as Shopify or an authenticated API with payment-provider hosted checkout, inventory, shipping, taxes, real policies and accessibility/performance testing. Replace the generated product imagery and sample size data with actual catalog photography and measurements.
