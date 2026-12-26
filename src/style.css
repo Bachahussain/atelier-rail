@@ -599,3 +599,7 @@ body{background:var(--paper);color:var(--ink)}
 .sandal-copy .secondary-btn{display:inline-flex;align-items:center;gap:8px}
 .fixed-footroom .footroom-displays{scroll-margin-top:12px}
 @media(max-width:750px){.fixed-room-hotspot{padding:6px;width:29px;height:29px;justify-content:center;box-shadow:0 2px 8px #38251325}.fixed-room-hotspot span{display:none}.fixed-room-expand{width:34px;height:34px;right:10px;top:10px}.fixed-room-underbar{grid-template-columns:1fr auto;padding:13px 18px}.fixed-room-underbar>p{grid-row:2;grid-column:1/-1;text-align:left}.sandal-photo{height:clamp(145px,40vw,220px)}.sandal-photo.large{height:300px}}
+
+/* Keep the actual photograph visible in the CSS compatibility renderer too. */
+.packing-world.packing .carton-shoe{animation-name:pack-photo}
+@keyframes pack-photo{0%,7%{transform:translate3d(-50%,-50%,0) translateY(-132px) rotateY(0deg) scale(1.02)}22%,54%{transform:translate3d(-50%,-50%,0) translateY(-132px) rotateY(0deg) scale(1.02)}80%,100%{transform:translate3d(-50%,-50%,0) translateY(7px) rotateX(-45deg) scale(.68)}}
