@@ -132,3 +132,7 @@ The public storefront is now branded **VELMORA**. The repository and Pages URL r
 ### Phase 1 refinement — direct styling & kraft packaging
 
 The lookbook and styling room share a single direct-manipulation editor. Gender-specific garments automatically select the corresponding model; unisex items retain the current model. Filter by audience/category, click any garment, drag its overlay, or pull the resize handle. Keyboard arrows and +/- are supported. Reference photos are original illustrative assets; this is not a real fit prediction or generative try-on. The footwear packing preview uses a dimensional kraft-style carton with folded lid edges, tissue lining, VELMORA printing and a Hussain developer signature. It uses 2D product views rather than a true shoe mesh.
+
+### Virtual boutique Studio
+
+The Studio route (`#/studio`) now presents an original architectural room photograph with two live, shoppable garment racks. Each rail glides continuously with gentle hanger swing and depth turns; hover/focus or the pause button stops movement, and selecting a piece opens its product detail. Mobile visitors can switch between enlarged views of the coat and shirt bays. The interior décor is illustrative, not additional purchasable inventory. The classic home rail is unchanged.

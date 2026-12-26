@@ -384,3 +384,41 @@ body{background:var(--paper);color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.packing-world.packing .carton-lid,.packing-world.packing .carton-shoe{animation-duration:.001s}}
 .interactive-canvas{width:min(100%,49.333svh);height:auto;max-height:none}
 @media(max-width:760px){.interactive-canvas{width:min(100%,40svh);max-height:none}}
+
+/* The Studio is a real photographed room with animated, clickable product cutouts. */
+.boutique-page{max-width:1660px;margin:auto;padding:35px 4.2vw 65px}
+.boutique-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin:0 0 25px}
+.boutique-heading h1{font-size:clamp(44px,6.2vw,88px);letter-spacing:-.075em;font-weight:600;line-height:1.02;margin:10px 0 0}
+.boutique-intro{max-width:365px;display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.boutique-intro p{color:var(--muted);font-size:14px;line-height:1.6}
+.boutique-pause{display:flex;align-items:center;gap:7px;border-radius:30px;border:1px solid var(--line);padding:8px 13px;font-size:11px}
+.boutique-viewport{position:relative;overflow:hidden;background:#e7dccc;border-radius:3px;isolation:isolate}
+.boutique-scene{width:100%;position:relative;aspect-ratio:3/2;isolation:isolate}
+.boutique-interior{width:100%;height:100%;display:block;object-fit:fill;pointer-events:none;user-select:none}
+.boutique-rack{position:absolute;top:25%;width:32%;height:58%;perspective:1000px;overflow:hidden;isolation:isolate}
+.boutique-rack-coats{left:11%}
+.boutique-rack-shirts{left:57%}
+.boutique-garment{position:absolute;left:0;top:0;width:55%;aspect-ratio:3/4;transform-origin:50% 1%;cursor:pointer;display:block;outline:none;will-change:transform;transition:filter .2s;user-select:none;-webkit-tap-highlight-color:transparent}
+.boutique-garment img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;filter:drop-shadow(2px 5px 3px #49351e25)}
+.boutique-garment{filter:drop-shadow(2px 5px 3px #49351e22)}
+.boutique-garment.studio-garment-active,.boutique-garment:focus-visible{filter:drop-shadow(2px 6px 6px #49351e55) brightness(1.08)}
+.boutique-garment:focus-visible{outline:1px dashed #574631;outline-offset:-4px}
+.boutique-underbar{display:flex;align-items:center;justify-content:space-between;gap:22px;border-bottom:1px solid var(--line);padding:18px 0 23px}
+.boutique-selected{display:flex;flex-direction:column;gap:6px}.boutique-selected strong{font-size:16px;font-weight:600}.boutique-selected strong span{margin-left:8px;color:var(--muted);font-weight:400}
+.boutique-links{display:flex;gap:22px;align-items:center;flex-wrap:wrap}.boutique-links a{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.boutique-story{max-width:700px;text-align:center;margin:75px auto 0}.boutique-story h2{font-weight:500;letter-spacing:-.07em;font-size:clamp(43px,6vw,84px);line-height:1.03;margin:15px 0}.boutique-story>p:not(.eyebrow){max-width:420px;line-height:1.6;margin:0 auto 25px;color:var(--muted)}.boutique-story a{display:inline-flex;gap:7px;align-items:center}
+.boutique-mobile-tabs{display:none}
+@media(max-width:760px){
+ .boutique-page{padding:25px 14px 45px}.boutique-heading{display:block;margin-bottom:18px}.boutique-heading h1{font-size:49px}.boutique-intro{margin-top:12px;gap:11px}.boutique-intro p{font-size:12px}
+ .boutique-mobile-tabs{display:flex;gap:8px;margin-bottom:10px}.boutique-mobile-tabs button{flex:1;padding:11px 8px;border:1px solid var(--line);border-radius:24px;font-size:12px}.boutique-mobile-tabs button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+ .boutique-viewport{aspect-ratio:4/5}.boutique-scene{width:187.5%;position:absolute;top:0;left:0;transition:transform .55s cubic-bezier(.22,.68,.23,1)}.view-coats .boutique-scene{transform:translateX(-5%)}.view-shirts .boutique-scene{transform:translateX(-42%)}
+ .boutique-underbar{flex-direction:column;align-items:flex-start;gap:15px}.boutique-story{margin-top:45px}
+}
+@media(prefers-reduced-motion:reduce){.boutique-scene,.boutique-garment{transition:none}}
+/* Rod positions measured on the original 1536×1024 room photograph. */
+.boutique-rack{top:27.8%;width:30.15%;height:50.5%}
+.boutique-rack-coats{left:12.2%}.boutique-rack-shirts{left:57.9%}
+.boutique-rack-coats .boutique-garment{width:75%}
+.boutique-rack-shirts .boutique-garment{width:68%}
+@media(min-width:761px){.boutique-heading,.boutique-viewport,.boutique-underbar{width:min(100%,120svh);margin-inline:auto}}
+@media(max-width:760px){.view-coats .boutique-rack-shirts,.view-shirts .boutique-rack-coats{display:none}}
