@@ -1,6 +1,6 @@
 {
-  "supabaseUrl": "",
-  "supabasePublishableKey": "",
+  "supabaseUrl": "https://imxhvvbpoprxruduowvk.supabase.co",
+  "supabasePublishableKey": "sb_publishable_MBmUjeM7Jvdi5qz5kfQbdQ_4JQ7GlXQ",
   "onlinePayments": false,
   "currency": "USD"
 }
