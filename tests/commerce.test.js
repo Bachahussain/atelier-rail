@@ -14,9 +14,9 @@ create table storage.objects(id uuid,bucket_id text); alter table storage.object
 grant usage on schema storage to anon,authenticated;
 insert into auth.users values ('00000000-0000-0000-0000-000000000001','admin@example.test'),('00000000-0000-0000-0000-000000000002','buyer@example.test'),('00000000-0000-0000-0000-000000000003','other@example.test');
 `);
-for(const f of ['202612260001_store.sql','202612260002_catalog.sql']) await sql.exec(readFileSync(base+'supabase/migrations/'+f,'utf8'));
+for(const f of ['202612260001_store.sql','202612260002_catalog.sql','202612260003_vip_catalog.sql']) await sql.exec(readFileSync(base+'supabase/migrations/'+f,'utf8'));
 const val=async(q,p=[])=>Object.values((await sql.query(q,p)).rows[0]||{})[0];
-assert.equal(await val('select count(*)::int from products'),76);
+assert.equal(await val('select count(*)::int from products'),140);
 await sql.exec("insert into store_admins values ('00000000-0000-0000-0000-000000000001')");
 const role=async(id)=>{await sql.exec("reset role; set role authenticated");await sql.query("select set_config('request.jwt.claim.sub',$1,false)",[id])};
 await role('00000000-0000-0000-0000-000000000002');

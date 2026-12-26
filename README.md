@@ -100,3 +100,12 @@ This release keeps the same storefront and introduces individually written produ
 
 ### Known scope
 The order flow implements real COD when connected and explicitly enabled. Online payments, refunds, automated invoices/email receipts, shipping carrier APIs, tax jurisdiction automation and production merchant policies need additional integration. Dashboard customer and analytics views cover the first 1,000 fetched records; larger catalogs require pagination and reporting queries.
+
+### Physical showroom and shoe-packing animation
+
+The rail uses `requestAnimationFrame` and modular positions (no native horizontal scroll container). `Rail.jsx` measures the viewport on resize, interpolates velocity and depth, and exposes a pause button. The showroom's steel rod, vertical supports, wooden base, floor and display plinth are CSS layers. Product cutouts use transparent WebP images.
+
+`ShoePacking.jsx` uses a native accessible dialog, CSS 3D carton faces, a hinged lid, a two-sided shoe image and synchronized motion. Drag or use the arrow buttons to inspect the box angle; replay or inspect open box. This is a 3D carton with two-view image-based shoe rotation, not a scanned shoe mesh. Reduced-motion preferences show the packed state immediately.
+
+The VIP catalog adds 32 independent original concept silhouettes and 32 alternate color studies. `src/vip-catalog.js` contains descriptions, fit and material notes; `202612260003_vip_catalog.sql` adds the records without overwriting existing products or stock. Concept images/specifications and alternate color filters must be verified against actual merchandise before sale. New products start with zero stock.
+

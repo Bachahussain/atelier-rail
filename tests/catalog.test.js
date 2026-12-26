@@ -2,8 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {products,collections,byCollection,productSizes,colorVariants} from '../src/products.js';
 import {existsSync} from 'node:fs';
-test('all 76 product IDs are stable and unique',()=>{
- assert.equal(products.length,76);
+test('all 140 product IDs are stable and unique',()=>{
+ assert.equal(products.length,140);
  assert.equal(new Set(products.map(p=>p.id)).size,products.length);
  assert.equal(products[0].id,'01');
 });
@@ -30,3 +30,5 @@ test('every product has distinct front and back assets, and model color options'
 test('all product concepts include detailed descriptions, fit and care',()=>{
  for(const p of products){assert.ok(p.description.length>85,p.id);assert.ok(p.material.length>20,p.id);assert.ok(p.fit.length>15,p.id);assert.ok(p.care.length>15,p.id);assert.equal(p.detailsVerified,false)}
 });
+
+test('VIP expansion adds 32 independently photographed styles and 64 entries',()=>{const v=products.filter(p=>p.id.startsWith('vip-'));assert.equal(v.length,64);assert.equal(new Set(v.map(p=>p.model)).size,32);assert.equal(new Set(v.map(p=>p.front)).size,32);assert.equal(v.filter(p=>p.conceptFinish).length,32);for(const id of ['essentials','winter','shirts','footwear'])assert.equal(new Set(v.filter(p=>p.categoryId===id).map(p=>p.model)).size,8)});

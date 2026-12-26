@@ -1,8 +1,9 @@
 import {useEffect,useRef,useState} from 'react';
 import {motion} from 'framer-motion';
-import {ChevronLeft,ChevronRight,MoveHorizontal,ArrowUpRight} from 'lucide-react';
+import {ChevronLeft,ChevronRight,MoveHorizontal,ArrowUpRight,Box,Pause,Play} from 'lucide-react';
 import {collections,categoryById,byCollection,money} from './products';
 import {wrap,lerp,railTransform} from './physics';
+import ShoePacking from './ShoePacking';
 export default function Rail(props){
  const items=byCollection(props.category||'essentials',props.gender||'All');
  if(!items.length)return <section className='page'><h1 className='page-title'>This collection is being curated.</h1><a href='#/collection' className='underlink'>Browse all products</a></section>;
@@ -13,18 +14,20 @@ function RailActive({onProduct,selected,category='essentials',gender='All'}){
  const stage=useRef(null), nodes=useRef([]), hovered=useRef(null), drag=useRef(null), clicked=useRef(false);
  const position=useRef(0), target=useRef(0), speed=useRef(0), width=useRef(0), step=useRef(120);
  const [focus,setFocus]=useState(products[0]); const shown=useRef(products[0].id);
- const [active,setActive]=useState(false);
+ const [active,setActive]=useState(false),[packing,setPacking]=useState(null),[paused,setPaused]=useState(false);
+ const pausedRef=useRef(false);
+ useEffect(()=>{pausedRef.current=paused||Boolean(packing)||Boolean(selected)},[paused,packing,selected]);
  useEffect(()=>{
    const el=stage.current; let frame,last=0; 
    // Width is measured only on resize, not each animation frame.
-   const resize=()=>{width.current=el.clientWidth;step.current=Math.max(floating?110:84,Math.min(floating?225:160,width.current/(floating?5.6:8.4)),(width.current+200)/products.length);};
+   const resize=()=>{width.current=el.clientWidth;step.current=Math.max(floating?110:84,Math.min(floating?235:205,width.current/(floating?5.6:6.9)),(width.current+200)/products.length);};
    resize();const observer=new ResizeObserver(resize);observer.observe(el);
    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
    const wheel=e=>{e.preventDefault(); const movement=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY; target.current-=movement*(e.deltaMode===1?14:1)*.6;speed.current=0;};
    el.addEventListener('wheel',wheel,{passive:false});
    const tick=(time)=>{
      let dt=Math.min(2,(time-last)/16.667||1);last=time;
-     if(!drag.current){target.current+=speed.current*dt;speed.current*=Math.pow(.94,dt);if(!reduced&&!hovered.current)target.current-=.16*dt;}
+     if(!drag.current){target.current+=speed.current*dt;speed.current*=Math.pow(.94,dt);if(!reduced&&!hovered.current&&!pausedRef.current)target.current-=.35*dt;}
      // Frame-rate-independent lerp: .08 at 60Hz. No React renders in the hot loop.
      const old=position.current;position.current=lerp(old,target.current,reduced?1:1-Math.pow(1-(hovered.current ? .045 : .08),dt));
      const velocity=position.current-old, span=step.current*products.length; let nearest=Infinity,center=products[0];
@@ -33,6 +36,7 @@ function RailActive({onProduct,selected,category='essentials',gender='All'}){
        const x=wrap(i*step.current+position.current+span/2,span)-span/2+width.current/2;
        const near=Math.abs(x-width.current/2);if(near<nearest){nearest=near;center=products[i];}
        const f=railTransform(x,width.current,velocity,hovered.current===products[i].id);
+       if(!floating){f.angle*=.78; f.scaleX=.32+.68*f.scaleX; f.y*=.35;}
        // Floating objects have a wider silhouette, subtle depth and a slower roll.
        if(floating){f.angle*=.65;f.scaleX=.8+.2*f.scaleX;f.y+=Math.abs(x-width.current/2)/width.current*25-(reduced?0:Math.sin(time/1000+i*.85)*4);f.swing*=.55;}
        node.style.transform=`translate3d(${x}px,${f.y}px,0) rotateZ(${f.swing}deg) rotateY(${f.angle}deg) scale(${f.scale*f.scaleX},${f.scale})`;
@@ -58,18 +62,19 @@ function RailActive({onProduct,selected,category='essentials',gender='All'}){
     <div className="rail-header"><p className="eyebrow">NEW COLLECTION <span className="sep">|</span> PREMIUM STREETWEAR</p><motion.h1 initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} transition={{duration:.45}}>{collection.title}<span>.</span></motion.h1><p className="edition">{collection.eyebrow} / {products.length} OBJECTS</p></div>
     <div className="gender-nav" aria-label="Filter collection by audience">{['All','Men','Women'].map(g=><a key={g} className={gender===g?'gender-active':''} href={'#/rail/'+collection.id+(g==='All'?'':'/'+g.toLowerCase())}>{g==='All'?'All styles':g}</a>)}</div>
     </div>
-    <motion.div ref={stage} initial={{opacity:0}} animate={{opacity:1}} transition={{duration:.42}} className={'rail-stage '+(floating?'float-stage ':'')+(category==='trousers'?'trouser-stage ':'')+(active?'grabbing':'')} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd} onPointerLeave={e=>{if(!active)pointerEnd(e)}} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();shift(e.key==='ArrowLeft'?1:-1)}}} tabIndex={0} aria-label="Drag, swipe, scroll or use arrow keys to browse products">
-      {!floating&&<div className="rail-bar"/>}<div className="rail-ruler"><span>01</span><span>{String(products.length).padStart(2,"0")}</span></div>
-      {products.map((p,i)=><div key={p.id} ref={el=>nodes.current[i]=el} className="rail-item">
+    <motion.div ref={stage} initial={{opacity:0}} animate={{opacity:1}} transition={{duration:.42}} className={'rail-stage showroom-stage '+(floating?'float-stage showroom-floating ':'showroom-hanging ')+(category==='trousers'?'trouser-stage ':'')+(active?'grabbing':'')} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd} onPointerLeave={e=>{if(!active)pointerEnd(e)}} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();shift(e.key==='ArrowLeft'?1:-1)}}} tabIndex={0} aria-label="Drag, swipe, scroll or use arrow keys to browse products">
+      {<div className="showroom-floor"/>}{!floating?<div className="rack-frame" aria-hidden="true"><div className="rail-bar"/><i className="rack-upright left"/><i className="rack-upright right"/><div className="rack-wood"/></div>:<div className="showroom-plinth" aria-hidden="true"/>}<div className="rail-ruler"><span>01</span><span>{String(products.length).padStart(2,"0")}</span></div>
+      {products.map((p,i)=><div key={p.id} ref={el=>nodes.current[i]=el} className={'rail-item '+(p.id.startsWith('vip-')?'vip-item':'')+(['winter-4','winter-8','winter-10'].includes(p.model)?' long-item':'')}>
         <motion.button layoutId={'garment-'+p.id} className="garment-button" aria-label={p.name+', '+money(p.price)} onPointerEnter={e=>{if(e.pointerType==='mouse'&&!drag.current)hovered.current=p.id}} onPointerLeave={()=>{if(hovered.current===p.id)hovered.current=null}} onFocus={()=>{hovered.current=p.id;target.current=-i*step.current}} onBlur={()=>hovered.current=null} onClick={()=>{if(!clicked.current)onProduct(p);clicked.current=false}}>
-          <img src={p.front} alt={p.name} draggable="false" style={{filter:p.filter}}/><span className="price-tag">{money(p.price).replace('.00','')}</span>
+          <img src={p.front} alt={p.name} draggable="false" loading={i<8||i>products.length-5?'eager':'lazy'} decoding="async" style={{filter:p.filter}}/><span className="price-tag">{money(p.price).replace('.00','')}</span>
         </motion.button>
       </div>)}
     </motion.div>
     <div className="rail-footer">
       <div className="current"><p className="eyebrow">NOW VIEWING <span>{String(products.indexOf(focus)+1).padStart(2,"0")} / {products.length}</span></p><h2>{focus.name}</h2><div>{money(focus.price)} <span className="muted">· {focus.color}</span></div></div>
-      <div className="rail-controls"><div className="control-buttons"><button aria-label="Previous product" onClick={()=>shift(1)}><ChevronLeft size={18}/></button><span className="position-line"><i style={{width:`${(products.indexOf(focus)+1)/products.length*100}%`}}/></span><button aria-label="Next product" onClick={()=>shift(-1)}><ChevronRight size={18}/></button></div><p><MoveHorizontal size={13}/> DRAG OR SCROLL TO EXPLORE</p></div>
-      <div className="rail-description"><p>{collection.description}</p><a href={'#/collection/'+collection.id}>Shop the Collection <ArrowUpRight size={15}/></a></div>
+      <div className="rail-controls"><div className="control-buttons"><button aria-label="Previous product" onClick={()=>shift(1)}><ChevronLeft size={18}/></button><button aria-label={paused?'Play automatic rail':'Pause automatic rail'} aria-pressed={paused} onClick={()=>setPaused(p=>!p)}>{paused?<Play size={13}/>:<Pause size={13}/>}</button><span className="position-line"><i style={{width:`${(products.indexOf(focus)+1)/products.length*100}%`}}/></span><button aria-label="Next product" onClick={()=>shift(-1)}><ChevronRight size={18}/></button></div><p><MoveHorizontal size={13}/> DRAG OR SCROLL TO EXPLORE</p></div>
+      <div className="rail-description">{category==='footwear'&&<button className="pack-trigger" onClick={()=>setPacking(focus)}><Box size={16}/> 3D packing preview <ArrowUpRight size={13}/></button>}<p>{collection.description}</p><a href={'#/collection/'+collection.id}>Shop the Collection <ArrowUpRight size={15}/></a></div>
     </div>
+    {packing&&<ShoePacking product={packing} onClose={()=>setPacking(null)}/>}
  </section>;
 }

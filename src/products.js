@@ -61,10 +61,20 @@ for(const cat of Object.keys(collectionCounts)){
 }
 products.forEach((p,i)=>Object.assign(p,{categoryId:'essentials',model:'essentials-'+p.type,gender:'Unisex',description:'Heavyweight fleece with a generous silhouette, dropped shoulders and a substantial brushed handfeel.',kind:p.category==='Hoodies'?'Hoodie':'Sweatshirt',mode:'hanging',isNew:i<4,isSale:false}));
 products.push(...expanded);
-export const byCollection=(id,gender='All')=>products.filter(p=>p.categoryId===id&&(gender==='All'||p.gender===gender||p.gender==='Unisex'));
+export const byCollection=(id,gender='All')=>products.filter(p=>p.categoryId===id&&(gender==='All'||p.gender===gender||p.gender==='Unisex')).sort((a,b)=>Number(b.id.startsWith('vip-'))-Number(a.id.startsWith('vip-'))||Number(Boolean(a.conceptFinish))-Number(Boolean(b.conceptFinish)));
 export const productSizes=(p,system='EU')=>p.categoryId==='footwear'?(system==='US'?(p.gender==='Women'?['5','6','7','8','9','10']:['7','8','9','10','11','12']):system==='UK'?(p.gender==='Women'?['3','4','5','6','7','8']:['6','7','8','9','10','11']):(p.gender==='Women'?['36','37','38','39','40','41']:['40','41','42','43','44','45'])):p.categoryId==='trousers'?['28','30','32','34','36','38']:p.categoryId==='accessories'?['One size']:['XS','S','M','L','XL','XXL'];
 export const colorVariants=p=>products.filter(i=>i.model===p.model);
 
 // Establish the same product detail structure for the demo and database seed.
 import {enrichProduct} from './product-details.js';
+import {vipModels} from './vip-catalog.js';
+const vipEntries=[];
+for(const [i,b] of vipModels.entries()){
+ const [categoryId,model,name,color,price,gender,kind,description,material,fit,altColor,altFilter]=b;
+ for(const [j,finish,filter] of [[0,color,'none'],[1,altColor,altFilter]]){
+  vipEntries.push({id:'vip-'+String(i+1).padStart(2,'0')+(j?'b':'a'),name:j?name+' — '+finish:name,color:finish,price,originalPrice:null,category:categoryById(categoryId).label,categoryId,model,gender,kind,descriptionDetailed:description+' Presented in '+finish.toLowerCase()+'.',description,material,fit,filter,front:asset(model+'-front'),back:asset(model+'-back'),isNew:true,isSale:false,mode:categoryById(categoryId).mode,conceptFinish:!!j});
+ }
+}
+// Preserve all established IDs and put unique original designs before alternate finishes.
+products.push(...vipEntries.sort((a,b)=>Number(a.conceptFinish)-Number(b.conceptFinish)));
 products.forEach((p,i)=>products[i]=enrichProduct(p));
