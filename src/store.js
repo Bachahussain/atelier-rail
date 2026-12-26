@@ -41,10 +41,6 @@ export function useSession(){
  },[]);
  return {session,user:session?.user,admin,loading};
 }
-export function canonicalSize(p,size){
- if(p.categoryId!=='footwear')return size;
- const [system,value]=size.split(' ');
- const n=Number(value);return String(system==='EU'?n:system==='US'?n+(p.gender==='Women'?31:33):system==='UK'?n+(p.gender==='Women'?33:34):n);
-}
+export {canonicalSize} from './availability';
 export function safeError(error){return error?.message||'Unable to complete the request. Please try again.'}
 export function redirectUrl(){return location.origin+location.pathname}
