@@ -1,5 +1,5 @@
 import {useEffect,useRef} from 'react';
-import {createPackingRenderer,packingPose} from './packing3d.js';
+import {createPackingRenderer,createSoftwarePackingRenderer,packingPose} from './packing3d.js';
 
 // Keep animation and rendering outside React's frame-by-frame render cycle.
 export default function Packing3D({product,mode,run,angle,onDone,onError}){
@@ -8,7 +8,7 @@ export default function Packing3D({product,mode,run,angle,onDone,onError}){
  useEffect(()=>{
   const el=canvas.current;let frame,started=performance.now(),previousRun=run,previousMode=mode,done=false,dirty=true,lastAngle;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  try{renderer.current=createPackingRenderer(el,product)}catch(e){console.warn('3D packing renderer unavailable:',e);latest.current.onError();return}
+  try{renderer.current=createPackingRenderer(el,product)}catch(e){try{renderer.current=createSoftwarePackingRenderer(el,product)}catch(error){console.warn('3D packing renderers unavailable:',error);latest.current.onError();return}}
   const lost=e=>{e.preventDefault();cancelAnimationFrame(frame);latest.current.onError()};
   const observer=new ResizeObserver(()=>{dirty=true});observer.observe(el);el.addEventListener('webglcontextlost',lost);
   const tick=now=>{

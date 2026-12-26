@@ -85,3 +85,40 @@ export function createPackingRenderer(canvas,product){
  }
  return {render,dispose(){buffers.forEach(b=>gl.deleteBuffer(b));textures.forEach(t=>gl.deleteTexture(t));gl.deleteProgram(prog);gl.deleteShader(vs);gl.deleteShader(fs)}};
 }
+
+// Software rendering uses the same world-space geometry and camera as the
+// WebGL scene. It is still 3D: visible polygons are projected, shaded and
+// depth-sorted rather than rotating a photograph when GPU access is blocked.
+export function createSoftwarePackingRenderer(canvas,product){
+ const ctx=canvas.getContext('2d',{alpha:true});if(!ctx)throw Error('Canvas unavailable');
+ const cube=cuboid(1,1,1),shoe=shoeParts(product),cardboard=rgb('#c5a477'),inner=rgb('#a78255'),paper=rgb('#e7dfca'),L=norm([-.45,.85,.65]);
+ const labels=[['VELMORA','FOOTWEAR / EDITION 01',product.name],['Hussain','WEB DEVELOPER',''],['VELMORA','OBJECTS TO WEAR','']].map(([title,sub,detail])=>{
+  const c=document.createElement('canvas');c.width=512;c.height=256;const a=c.getContext('2d');a.fillStyle='#c5a477';a.fillRect(0,0,512,256);a.fillStyle='#3c2b21';a.textAlign='center';a.font='bold 62px sans-serif';a.fillText(title,256,109);a.font='21px sans-serif';a.fillText(sub,256,151);a.font='16px sans-serif';a.fillText(detail.slice(0,48),256,194);return c
+ });
+ const point=(m,x,y,z)=>[m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],m[2]*x+m[6]*y+m[10]*z+m[14]];
+ const normal=(m,x,y,z)=>norm([m[0]*x+m[4]*y+m[8]*z,m[1]*x+m[5]*y+m[9]*z,m[2]*x+m[6]*y+m[10]*z]);
+ function render(pose,angle){
+  let w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;let dpr=Math.min(devicePixelRatio||1,1.6);if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}w=canvas.width;h=canvas.height;
+  ctx.clearRect(0,0,w,h);let aspect=w/h,a=-angle*PI/180,dist=8.2*Math.max(1,1.18/aspect),eye=[Math.sin(a)*dist,4.65+dist*.12,Math.cos(a)*dist],vp=M(projection(aspect,.68),look(eye,[0,1.33,0])),faces=[];
+  const project=p=>{let x=p[0],y=p[1],z=p[2],q=vp[3]*x+vp[7]*y+vp[11]*z+vp[15];return [w*(.5+(vp[0]*x+vp[4]*y+vp[8]*z+vp[12])/(2*q)),h*(.5-(vp[1]*x+vp[5]*y+vp[9]*z+vp[13])/(2*q)),q]};
+  const drawMesh=(data,m,color)=>{for(let i=0;i<data.length;i+=24){
+    const v=[],n=[0,0,0];for(let j=i;j<i+24;j+=8){v.push(point(m,data[j],data[j+1],data[j+2]));n[0]+=data[j+3];n[1]+=data[j+4];n[2]+=data[j+5]}
+    let N=normal(m,...n),c=v[0].map((x,k)=>(x+v[1][k]+v[2][k])/3);if(dot(N,sub(eye,c))<-.03)continue;
+    let p=v.map(project),depth=(p[0][2]+p[1][2]+p[2][2])/3,light=.47+.53*Math.max(0,dot(N,L)),rgbColor=color.map(x=>Math.round(255*clamp(x*light)));
+    faces.push({p,depth,fill:'rgb('+rgbColor.join(',')+')'})
+  }};
+  const boxAt=(x,y,z,w,h,d,color,root=I())=>drawMesh(cube,M(root,M(T(x,y,z),S(w,h,d))),color);
+  const labelAt=(m,w,h,image)=>{let n=normal(m,0,0,1),center=point(m,0,0,0);if(dot(n,sub(eye,center))<=0)return;let p=[[-w/2,h/2,0],[w/2,h/2,0],[-w/2,-h/2,0]].map(v=>project(point(m,...v)));faces.push({p,depth:project(center)[2]-.025,image})};
+  const W=3.55,D=1.92,H=1.08;
+  // Ground contact shadow adds spatial separation from the backdrop.
+  let base=project([0,0,0]);ctx.save();ctx.translate(base[0],base[1]);ctx.scale(1,.32);let radius=w*.26,shadow=ctx.createRadialGradient(0,0,0,0,0,radius);shadow.addColorStop(0,'#442d1c40');shadow.addColorStop(1,'#442d1c00');ctx.fillStyle=shadow;ctx.beginPath();ctx.arc(0,0,radius,0,PI*2);ctx.fill();ctx.restore();
+  boxAt(0,.045,0,W,.09,D,cardboard);boxAt(0,H/2,-D/2,W,H,.09,inner);boxAt(-W/2,H/2,0,.09,H,D,cardboard);boxAt(W/2,H/2,0,.09,H,D,cardboard);boxAt(0,H/2,D/2,W,H,.09,cardboard);
+  boxAt(0,.11,0,W-.20,.04,D-.17,paper);boxAt(-1.44,.19,0,.29,.13,D-.19,paper);boxAt(1.44,.19,0,.29,.13,D-.19,paper);
+  labelAt(T(0,.53,D/2+.049),2.92,.91,labels[0]);labelAt(M(T(W/2+.049,.55,0),Ry(PI/2)),1.65,.88,labels[1]);
+  let sm=M(M(T(0,pose.height,0),Ry(pose.yaw)),S(shoe.scale,shoe.scale,shoe.scale));for(const p of shoe.parts)drawMesh(p.data,sm,p.color);
+  let hinge=M(T(0,H+.055,-D/2),Rx(-pose.lid));boxAt(0,0,D/2,W+.12,.09,D+.1,cardboard,hinge);boxAt(0,-.13,D+.02,W+.12,.22,.08,cardboard,hinge);boxAt(-W/2-.025,-.13,D/2,.08,.22,D+.1,inner,hinge);boxAt(W/2+.025,-.13,D/2,.08,.22,D+.1,cardboard,hinge);
+  labelAt(M(hinge,M(T(0,.049,D/2),Rx(-PI/2))),3.05,1.65,labels[2]);
+  faces.sort((a,b)=>b.depth-a.depth);for(const f of faces){let [a,b,c]=f.p;if(f.image){ctx.save();ctx.setTransform((b[0]-a[0])/512,(b[1]-a[1])/512,(c[0]-a[0])/256,(c[1]-a[1])/256,a[0],a[1]);ctx.drawImage(f.image,0,0);ctx.restore();continue}ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.closePath();ctx.fillStyle=f.fill;ctx.strokeStyle=f.fill;ctx.lineWidth=.65;ctx.fill();ctx.stroke()}
+ }
+ return {render,dispose(){}};
+}
