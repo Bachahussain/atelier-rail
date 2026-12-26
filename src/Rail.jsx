@@ -41,7 +41,7 @@ function RailActive({onProduct,selected,category='essentials',gender='All',class
        const f=railTransform(x,width.current,velocity,hovered.current===products[i].id);
        if(!floating&&!classic){f.angle*=.72; f.scaleX=.42+.58*f.scaleX; f.y*=.35; f.swing+=(reduced?0:Math.sin(time/1250+i*.64)*1.1);}
        // Floating objects have a wider silhouette, subtle depth and a slower roll.
-       if(floating){f.angle*=.65;f.scaleX=.8+.2*f.scaleX;f.y+=Math.abs(x-width.current/2)/width.current*25-(reduced?0:Math.sin(time/1000+i*.85)*4);f.swing*=.55;}
+       if(floating){f.angle*=.65;f.scaleX=.8+.2*f.scaleX;f.y=f.y*.35-(reduced?0:Math.sin(time/1000+i*.85)*4);f.swing*=.55;}
        node.style.transform=`translate3d(${x}px,${f.y}px,0) rotateZ(${f.swing}deg) rotateY(${f.angle}deg) scale(${f.scale*f.scaleX},${f.scale})`;
        node.style.opacity=f.opacity;node.style.zIndex=String(Math.round(100-near/width.current*100));
        node.style.visibility=near>width.current/2+180?'hidden':'visible';

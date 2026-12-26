@@ -1,0 +1,87 @@
+// Lightweight, dependency-free WebGL scene. Every surface is a solid mesh,
+// including the sole, upper, laces, hinged carton and branding planes.
+const PI=Math.PI, clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const ease=t=>{t=clamp(t);return t*t*(3-2*t)};
+export function packingPose(t,mode='packing'){
+ if(mode==='inspect')return {lid:1.68,height:2.02,yaw:.32};
+ if(mode==='packed')return {lid:0,height:.12,yaw:0};
+ return {lid:1.68*ease(t/.17)*(1-ease((t-.81)/.19)),height:2.02-1.9*ease((t-.57)/.24),yaw:2*PI*ease((t-.12)/.47)};
+}
+const norm=v=>{let d=Math.hypot(...v)||1;return v.map(x=>x/d)};
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const sub=(a,b)=>a.map((v,i)=>v-b[i]);
+const I=()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+const T=(x,y,z)=>{let m=I();m[12]=x;m[13]=y;m[14]=z;return m};
+const Rx=a=>[1,0,0,0,0,Math.cos(a),Math.sin(a),0,0,-Math.sin(a),Math.cos(a),0,0,0,0,1];
+const Ry=a=>[Math.cos(a),0,-Math.sin(a),0,0,1,0,0,Math.sin(a),0,Math.cos(a),0,0,0,0,1];
+const S=(x,y,z)=>[x,0,0,0,0,y,0,0,0,0,z,0,0,0,0,1];
+const M=(a,b)=>Array.from({length:16},(_,i)=>{let r=i%4,c=i-r;return a[r]*b[c]+a[r+4]*b[c+1]+a[r+8]*b[c+2]+a[r+12]*b[c+3]});
+const dot=(a,b)=>a.reduce((n,v,i)=>n+v*b[i],0);
+const look=(eye,target)=>{const z=norm(sub(eye,target)),x=norm(cross([0,1,0],z)),y=cross(z,x);return [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1]};
+const projection=(a,f)=>{let k=1/Math.tan(f/2),n=.1,far=50;return [k/a,0,0,0,0,k,0,0,0,0,(far+n)/(n-far),-1,0,0,2*far*n/(n-far),0]};
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+const tint=(c,v)=>c.map(x=>clamp(x*v));
+function quad(w,h){let x=w/2,y=h/2,n=[0,0,1],v=(x,y,u,v)=>[x,y,0,...n,u,v];return [...v(-x,-y,0,0),...v(x,-y,1,0),...v(x,y,1,1),...v(-x,-y,0,0),...v(x,y,1,1),...v(-x,y,0,1)]}
+function cuboid(w,h,d){const out=[];for(const [a,b,mat] of [[w,h,T(0,0,d/2)],[w,h,M(T(0,0,-d/2),Ry(PI))],[d,h,M(T(w/2,0,0),Ry(PI/2))],[d,h,M(T(-w/2,0,0),Ry(-PI/2))],[w,d,M(T(0,h/2,0),Rx(-PI/2))],[w,d,M(T(0,-h/2,0),Rx(PI/2))]]){
+  const v=quad(a,b);for(let i=0;i<v.length;i+=8){const [x,y,z,nx,ny,nz,u,t]=v.slice(i,i+8);out.push(mat[0]*x+mat[4]*y+mat[8]*z+mat[12],mat[1]*x+mat[5]*y+mat[9]*z+mat[13],mat[2]*x+mat[6]*y+mat[10]*z+mat[14],mat[0]*nx+mat[4]*ny+mat[8]*nz,mat[1]*nx+mat[5]*ny+mat[9]*nz,mat[2]*nx+mat[6]*ny+mat[10]*nz,u,t)}
+ }return out}
+function loft(profile,power=1,N=28){
+ const verts=[],out=[],p=v=>Math.sign(v)*Math.pow(Math.abs(v),power);
+ for(let i=0;i<profile.length;i++){const [x,w,lo,hi]=profile[i];let ring=[];for(let j=0;j<N;j++){let a=j*2*PI/N;const y=(hi+lo)/2+(hi-lo)/2*p(Math.sin(a)),z=w*p(Math.cos(a));const prev=profile[Math.max(0,i-1)],next=profile[Math.min(profile.length-1,i+1)],dx=next[0]-prev[0]||1,dy=(next[3]-prev[3])/dx, dw=(next[1]-prev[1])/dx;let n=norm([-dy*Math.sin(a)-dw*Math.cos(a)**2,Math.sin(a),Math.cos(a)]);ring.push([x,y,z,...n,i/(profile.length-1),j/N])}verts.push(ring)}
+ for(let i=0;i<verts.length-1;i++)for(let j=0;j<N;j++){let a=verts[i][j],b=verts[i+1][j],c=verts[i+1][(j+1)%N],d=verts[i][(j+1)%N];out.push(...a,...b,...c,...a,...c,...d)}
+ for(let i of [0,verts.length-1]){let [x,w,lo,hi]=profile[i],n=[i===0?-1:1,0,0];for(let j=0;j<N;j++)out.push(x,(lo+hi)/2,0,...n,.5,.5,...verts[i][j],...verts[i][(j+1)%N])}return out
+}
+function tube(points,r=.025,N=10){const out=[];for(let k=0;k<points.length-1;k++){let a=points[k],b=points[k+1],axis=norm(sub(b,a)),u=norm(cross(axis,Math.abs(axis[1])>.9?[1,0,0]:[0,1,0])),v=cross(axis,u);let ring=(p,j)=>{let t=j*2*PI/N,n=u.map((x,i)=>x*Math.cos(t)+v[i]*Math.sin(t));return [...p.map((x,i)=>x+r*n[i]),...n,0,0]};for(let j=0;j<N;j++){let x=ring(a,j),y=ring(b,j),z=ring(b,j+1),w=ring(a,j+1);out.push(...x,...y,...z,...x,...z,...w)}}return out}
+export function shoeStyle(product){
+ const label=(product.color||'').toLowerCase(),kind=(product.kind||product.name||'').toLowerCase();
+ const colors=[[/burgundy|wine|plum/,'#743145'],[/navy|midnight|blue/,'#283b56'],[/olive|sage|green|moss/,'#697050'],[/chocolate|brown|umber/,'#594033'],[/tan|camel|taupe|sand|muted/,'#ad9277'],[/black|charcoal|obsidian|ink|graphite/,'#292a2c'],[/white|ivory|cream|ecru|bone|gum/,'#e0d9c8'],[/grey|gray|slate|stone/,'#8b8986']];
+ return {upper:rgb(colors.find(([r])=>r.test(label))?.[1]||'#a69a8c'),boot:/boot|chelsea/.test(kind),chelsea:/chelsea/.test(kind),runner:/runner|trail|terrain/.test(kind),platform:/platform/.test(kind),gum:/gum/.test(label)};
+}
+function shoeParts(product){
+ const st=shoeStyle(product),soleH=st.runner||st.platform?.25:.15,top=st.boot?1.30:.81,c=st.upper,sole=st.gum?rgb('#a67b4b'):c[0]<.26?tint(c,.65):rgb('#d9d3c5'),parts=[];
+ const add=(data,color)=>parts.push({data,color});
+ const base=[[-1.38,.15],[-1.29,.36],[-1.06,.43],[-.56,.39],[0,.38],[.48,.49],[.94,.52],[1.24,.39],[1.38,.12]];
+ add(loft(base.map(([x,w])=>[x,w,.025,soleH*.43]),.48),tint(sole,.68));
+ add(loft(base.map(([x,w])=>[x,w*.98,soleH*.32,soleH+.04+(x>.85?.045:0)]),.52),sole);
+ const upper=[[-1.33,.12,soleH,soleH+.29],[-1.22,.33,soleH,top*.94],[-1.03,.36,soleH,top],[-.72,.35,soleH,top*.95],[-.48,.35,soleH,st.boot?.85:.72],[-.16,.37,soleH,.66],[.16,.4,soleH,.59],[.49,.45,soleH,.49],[.87,.47,soleH,.43],[1.17,.34,soleH+.02,.37],[1.32,.12,soleH+.04,.30]];
+ add(loft(upper,.82),c);
+ // Dark inset and padded oval collar visibly communicate depth from above.
+ const collarY=top-.015;add(loft([[-1.14,.01,collarY-.035,collarY],[-1.03,.22,collarY-.038,collarY+.025],[-.8,.25,collarY-.045,collarY+.025],[-.53,.05,collarY-.035,collarY]],.65),tint(c,.35));
+ let rim=[];for(let i=0;i<=40;i++){let a=i/40*2*PI;rim.push([-.84+.32*Math.cos(a),collarY+.035,.26*Math.sin(a)])}add(tube(rim,.042),tint(c,.83));
+ for(let side of [-1,1]){
+   add(tube([[-1.22,soleH+.16,.31*side],[-.74,soleH+.19,.35*side],[-.28,soleH+.13,.37*side],[.30,soleH+.10,.43*side],[.95,soleH+.09,.39*side]],.022),tint(c,.68));
+   if(st.runner)for(let j=0;j<3;j++)add(tube([[-.44+j*.18,.43,.37*side],[-.25+j*.18,.30,.40*side]],.045),tint(c,1.28));
+   if(st.runner||st.boot)for(let x=-1.1;x<1.15;x+=.29)add(tube([[x,.07,.37*side],[x+.12,.08,.43*side]],.035),tint(sole,.56));
+ }
+ if(!st.chelsea)for(let j=0;j<6;j++){let x=-.43+j*.13,y=.74-j*.046;add(tube([[x,y-.06,-.21],[x+.025,y,.0],[x+.055,y-.06,.21]],.029),tint(c,c[0]<.3?1.6:1.1));}
+ return {parts,scale:st.boot?.72:1};
+}
+function shader(gl,type,code){let s=gl.createShader(type);gl.shaderSource(s,code);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
+export function createPackingRenderer(canvas,product){
+ const gl=canvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:false});if(!gl)throw Error('WebGL unavailable');
+ const vs=shader(gl,gl.VERTEX_SHADER,'attribute vec3 aPos,aNormal;attribute vec2 aUV;uniform mat4 uModel,uVP;varying vec3 n,p;varying vec2 uv;void main(){vec4 w=uModel*vec4(aPos,1.);p=w.xyz;n=normalize(mat3(uModel)*aNormal);uv=aUV;gl_Position=uVP*w;}');
+ const fs=shader(gl,gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 n,p;varying vec2 uv;uniform vec3 uColor,uEye;uniform sampler2D uTex;uniform float uTexture;void main(){vec4 tex=texture2D(uTex,uv);vec3 N=normalize(n),L=normalize(vec3(-.45,.85,.65));float d=max(dot(N,L),0.);float spec=pow(max(dot(N,normalize(L+normalize(uEye-p))),0.),25.);vec3 base=mix(uColor,tex.rgb,uTexture);gl_FragColor=vec4(base*(.48+.52*d)+.075*spec,mix(1.,tex.a,uTexture));}');
+ const prog=gl.createProgram();gl.attachShader(prog,vs);gl.attachShader(prog,fs);gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+ const attr=Object.fromEntries(['aPos','aNormal','aUV'].map(k=>[k,gl.getAttribLocation(prog,k)])),un=Object.fromEntries(['uModel','uVP','uColor','uEye','uTex','uTexture'].map(k=>[k,gl.getUniformLocation(prog,k)])),buffers=[],textures=[];
+ const mesh=data=>{let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);buffers.push(b);return {b,count:data.length/8}};
+ const texture=draw=>{let c=document.createElement('canvas');c.width=512;c.height=256;draw(c.getContext('2d'));let t=gl.createTexture();textures.push(t);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t};
+ const blank=texture(c=>{c.fillStyle='#fff';c.fillRect(0,0,512,256)});
+ const label=(title,subtitle,details)=>texture(c=>{c.fillStyle='#c5a477';c.fillRect(0,0,512,256);let seed=12;for(let i=0;i<6000;i++){seed=(seed*1664525+1013904223)>>>0;let x=seed%512,y=(seed>>>9)%256;c.fillStyle=i%2?'#ffffff10':'#38230c0b';c.fillRect(x,y,2,1)}c.fillStyle='#3c2b21';c.textAlign='center';c.font='bold 60px sans-serif';c.fillText(title,256,112);c.font='20px sans-serif';c.fillText(subtitle,256,152);if(details){c.font='15px sans-serif';c.fillText(details.slice(0,48),256,195)}});
+ const branding=[label('VELMORA','FOOTWEAR / EDITION 01',product.name),label('Hussain','WEB DEVELOPER'),label('VELMORA','OBJECTS TO WEAR')];
+ const cardboard=rgb('#c5a477'),inner=rgb('#a78255'),paper=rgb('#e7dfca');
+ const box=mesh(cuboid(1,1,1)),panel=mesh(quad(1,1)),shoe=shoeParts(product);shoe.parts=shoe.parts.map(p=>({...p,mesh:mesh(p.data)}));
+ const draw=(geo,model,color,tex)=>{gl.bindBuffer(gl.ARRAY_BUFFER,geo.b);for(const [key,size,offset] of [['aPos',3,0],['aNormal',3,12],['aUV',2,24]]){gl.enableVertexAttribArray(attr[key]);gl.vertexAttribPointer(attr[key],size,gl.FLOAT,false,32,offset)}gl.uniformMatrix4fv(un.uModel,false,model);gl.uniform3fv(un.uColor,color);gl.uniform1f(un.uTexture,tex?1:0);gl.bindTexture(gl.TEXTURE_2D,tex||blank);gl.drawArrays(gl.TRIANGLES,0,geo.count)};
+ const boxAt=(x,y,z,w,h,d,color,root=I())=>draw(box,M(root,M(T(x,y,z),S(w,h,d))),color);
+ function render(pose,angle){
+   let w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;let dpr=Math.min(devicePixelRatio||1,2);if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+   let aspect=w/h,a=-angle*PI/180,dist=8.2*Math.max(1,1.18/aspect),eye=[Math.sin(a)*dist,4.65+dist*.12,Math.cos(a)*dist],vp=M(projection(aspect,.68),look(eye,[0,1.33,0]));gl.uniformMatrix4fv(un.uVP,false,vp);gl.uniform3fv(un.uEye,eye);
+   const W=3.55,D=1.92,H=1.08;
+   boxAt(0,.045,0,W,.09,D,cardboard);boxAt(0,H/2,-D/2,W,H,.09,inner);boxAt(-W/2,H/2,0,.09,H,D,cardboard);boxAt(W/2,H/2,0,.09,H,D,cardboard);boxAt(0,H/2,D/2,W,H,.09,cardboard);
+   boxAt(0,.11,0,W-.20,.04,D-.17,paper);boxAt(-1.44,.19,0,.29,.13,D-.19,paper);boxAt(1.44,.19,0,.29,.13,D-.19,paper);
+   draw(panel,M(T(0,.53,D/2+.047),S(2.92,.91,1)),cardboard,branding[0]);draw(panel,M(M(T(W/2+.047,.55,0),Ry(PI/2)),S(1.65,.88,1)),cardboard,branding[1]);
+   let sm=M(M(T(0,pose.height,0),Ry(pose.yaw)),S(shoe.scale,shoe.scale,shoe.scale));for(const p of shoe.parts)draw(p.mesh,sm,p.color);
+   let hinge=M(T(0,H+.055,-D/2),Rx(-pose.lid));boxAt(0,0,D/2,W+.12,.09,D+.1,cardboard,hinge);boxAt(0,-.13,D+.02,W+.12,.22,.08,cardboard,hinge);boxAt(-W/2-.025,-.13,D/2,.08,.22,D+.1,inner,hinge);boxAt(W/2+.025,-.13,D/2,.08,.22,D+.1,cardboard,hinge);
+   draw(panel,M(hinge,M(M(T(0,.048,D/2),Rx(-PI/2)),S(3.05,1.65,1))),cardboard,branding[2]);
+ }
+ return {render,dispose(){buffers.forEach(b=>gl.deleteBuffer(b));textures.forEach(t=>gl.deleteTexture(t));gl.deleteProgram(prog);gl.deleteShader(vs);gl.deleteShader(fs)}};
+}
