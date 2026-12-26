@@ -1,12 +1,12 @@
 import React,{useEffect,useState,useRef} from 'react';
 import {createRoot} from 'react-dom/client';
 import {AnimatePresence,LayoutGroup,motion,MotionConfig} from 'framer-motion';
-import {Search,UserRound,ShoppingBag,X,ArrowUpRight,ArrowLeft,ArrowRight,Plus,Minus,Menu,Check,ChevronDown} from 'lucide-react';
-import {products,money} from './products';
+import {Search,UserRound,ShoppingBag,X,ArrowUpRight,ArrowLeft,ArrowRight,Plus,Minus,Menu,Check,ChevronDown,Heart,Moon,Sun,ZoomIn,ZoomOut} from 'lucide-react';
+import {products,money,collections,categoryById,productSizes,colorVariants} from './products';
 import Rail from './Rail';
 import './style.css';
 
-const sizes=['S','M','L','XL'];
+
 const getRoute=()=>location.hash.replace(/^#\/?/,'')||'home';
 const go=path=>{location.hash='/'+path};
 function useRoute(){const [route,setRoute]=useState(getRoute);useEffect(()=>{const update=()=>{setRoute(getRoute());window.scrollTo(0,0)};window.addEventListener('hashchange',update);return()=>window.removeEventListener('hashchange',update)},[]);return route;}
@@ -20,48 +20,63 @@ function useModal(ref,onClose){
  return()=>{clearTimeout(timer);el?.removeEventListener('keydown',key);old?.focus?.()};
  },[]);
 }
-function Header({route,count,onSearch,onCart}){
+function Header({route,count,onSearch,onCart,theme,onTheme,wishCount}){
  const [menu,setMenu]=useState(false);
  useEffect(()=>setMenu(false),[route]);
+ const active=to=>to==='home'?route==='home'||(route.startsWith('rail/')&&!route.endsWith('/women')):to==='rail/winter/women'?route.endsWith('/women'):to==='collection'?route==='collection'||(route.startsWith('collection/')&&!['collection/new','collection/sale'].includes(route)):route===to;
  return <header className="header"><a href="#/home" className="wordmark">ATELIER<span>RAIL</span><i>®</i></a>
- <nav className={'navigation '+(menu?'mobile-open':'')} aria-label="Main navigation">{[['home','The Rail'],['collection','Collection'],['studio','Studio'],['contact','Contact']].map(([to,label])=><a key={to} href={'#/'+to} className={route===to?'active':''}>{label}</a>)}</nav>
- <div className="header-actions"><button onClick={onSearch} aria-label="Search"><Search size={18}/><span>Search</span></button><a href="#/account" aria-label="Account"><UserRound size={18}/><span>Account</span></a><button onClick={onCart} aria-label={'Cart, '+count+' items'}><ShoppingBag size={18}/><span>Cart</span><b>{count}</b></button><button className="mobile-menu" onClick={()=>setMenu(!menu)} aria-expanded={menu} aria-label="Toggle menu">{menu?<X size={20}/>:<Menu size={20}/>}</button></div></header>
+ <nav className={'navigation '+(menu?'mobile-open':'')} aria-label="Main navigation">{[['home','The Rail'],['collection','Collections'],['rail/winter/women','Women'],['collection/new','New'],['collection/sale','Sale'],['studio','Studio']].map(([to,label])=><a key={to} href={'#/'+to} className={active(to)?'active':''}>{label}</a>)}</nav>
+ <div className="header-actions"><button onClick={onSearch} aria-label="Search"><Search size={18}/><span>Search</span></button><a href="#/wishlist" aria-label={'Wishlist, '+wishCount+' saved products'}><Heart size={18}/><span className="desktop-only">Wishlist</span></a><button onClick={onTheme} aria-label={theme==='dark'?'Switch to light theme':'Switch to dark theme'}>{theme==='dark'?<Sun size={18}/>:<Moon size={18}/>}</button><a href="#/account" aria-label="Account"><UserRound size={18}/></a><button onClick={onCart} aria-label={'Cart, '+count+' items'}><ShoppingBag size={18}/><b>{count}</b></button><button className="mobile-menu" onClick={()=>setMenu(!menu)} aria-expanded={menu} aria-label="Toggle menu">{menu?<X size={20}/>:<Menu size={20}/>}</button></div></header>
 }
-function ProductInfo({p,onAdd,modal=false,onClose}){
- const [size,setSize]=useState('M'),[back,setBack]=useState(false),[guide,setGuide]=useState(false);
+function ProductInfo({p:initial,onAdd,modal=false,onClose,wishlist=[],toggleWish,onView}){
+ const [p,setProduct]=useState(initial),[system,setSystem]=useState('EU'),[size,setSize]=useState(()=>productSizes(initial)[initial.categoryId==='footwear'?2:initial.categoryId==='accessories'?0:2]||productSizes(initial)[0]),[back,setBack]=useState(false),[guide,setGuide]=useState(false),[zoom,setZoom]=useState(false);
+ const footwear=p.categoryId==='footwear',sizes=productSizes(p,system),variants=colorVariants(p),saved=wishlist.includes(p.id);
+ useEffect(()=>{onView?.(p)},[p.id]);
+ const chooseSystem=value=>{setSize(productSizes(p,value)[Math.max(0,sizes.indexOf(size))]);setSystem(value)};
  return <div className={'product-layout '+(modal?'modal-product':'')}>
- <motion.div layoutId={modal?'garment-'+p.id:undefined} className="product-visual">
-  <motion.div className="flip" animate={{rotateY:back?180:0}} transition={{duration:.65,ease:[.22,.68,.23,1]}}>
+ <motion.div layoutId={modal?'garment-'+initial.id:undefined} className="product-visual">
+  <motion.div className="flip" animate={{rotateY:back?180:0,scale:zoom?1.35:1}} transition={{duration:.65,ease:[.22,.68,.23,1]}}>
    <div className="face front"><Image p={p}/></div><div className="face back"><Image p={p} back/></div>
   </motion.div>
-  <div className="visual-caption"><span>GARMENT / {p.id}</span><span>{back?'BACK VIEW':'FRONT VIEW'}</span></div>
+  <button className="zoom-button" onClick={()=>setZoom(!zoom)} aria-label={zoom?'Zoom out':'Zoom in'}>{zoom?<ZoomOut size={18}/>:<ZoomIn size={18}/>}</button>
+  <div className="visual-caption"><span>{p.kind.toUpperCase()} / {p.id}</span><span>{back?(footwear?'REVERSE VIEW':'BACK VIEW'):(footwear?'SIDE VIEW':'FRONT VIEW')}</span></div>
  </motion.div>
  <motion.div className="product-info" initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{delay:.12,duration:.45}}>
- <p className="eyebrow">{p.id} / 15 <span className="sep">—</span> COLLECTION 01</p><h1>{p.name}</h1><p className="product-price">{money(p.price)}</p><p className="muted">{p.color} · Heavyweight fleece</p>
- <div className="view-switch" aria-label="Product view"><button className={!back?'selected':''} onClick={()=>setBack(false)} aria-pressed={!back}>Front</button><button className={back?'selected':''} onClick={()=>setBack(true)} aria-pressed={back}>Back</button></div>
- <div className="flex justify-between items-center"><p className="eyebrow">SELECT SIZE</p><button className="underlink" onClick={()=>setGuide(!guide)} aria-expanded={guide}>Size guide</button></div>
- {guide&&<div className="size-guide"><p>Relaxed fit. Illustrative chest widths measured flat:</p><div>S 54 cm · M 58 cm · L 62 cm · XL 66 cm</div></div>}
+ <p className="eyebrow">{p.gender} <span className="sep">—</span> {categoryById(p.categoryId).label} {p.isNew&&<span className="product-status">NEW</span>}{p.isSale&&<span className="product-status">SALE</span>}</p><h1>{p.name}</h1><p className="product-price">{money(p.price)} {p.originalPrice&&<del>{money(p.originalPrice)}</del>}</p><p className="muted">{p.color} · {p.kind}</p>
+ <div className="view-switch" aria-label="Product view"><button className={!back?'selected':''} onClick={()=>setBack(false)} aria-pressed={!back}>{footwear?'Side':'Front'}</button><button className={back?'selected':''} onClick={()=>setBack(true)} aria-pressed={back}>{footwear?'Reverse':'Back'}</button></div>
+ <p className="eyebrow">COLOR / {p.color}</p><div className="variant-list">{variants.map(v=><button key={v.id} className={'variant '+(v.id===p.id?'chosen':'')} aria-label={'Color '+v.color} aria-pressed={v.id===p.id} onClick={()=>setProduct(v)}><Image p={v}/></button>)}</div>
+ <div className="flex justify-between items-center"><p className="eyebrow">{p.categoryId==='accessories'?'FIT':'SELECT SIZE'}</p>{footwear?<div className="size-systems">{['EU','US','UK'].map(s=><button key={s} className={s===system?'selected':''} aria-pressed={s===system} onClick={()=>chooseSystem(s)}>{s}</button>)}</div>:<button className="underlink" onClick={()=>setGuide(!guide)} aria-expanded={guide}>Size guide</button>}</div>
+ {guide&&<div className="size-guide"><p>Concept collection sizes are illustrative. Check exact garment measurements before purchasing.</p></div>}
  <div className="sizes">{sizes.map(s=><button key={s} className={size===s?'chosen':''} onClick={()=>setSize(s)} aria-pressed={size===s}>{s}</button>)}</div>
- <button className="primary w-full" onClick={()=>onAdd(p,size)}>Add to Cart <ShoppingBag size={17}/></button>
- <p className="description">A generous silhouette, dropped shoulders and a substantial brushed fleece handfeel. Designed for everyday layering.</p>
- <details><summary>Details & care <ChevronDown size={14}/></summary><p>Concept garment: heavyweight cotton-blend fleece, ribbed cuffs and hem. Wash cold, inside out; air dry.</p></details>
- {modal?<a className="product-link" href={'#/product/'+p.id} onClick={onClose}>View product page <ArrowUpRight size={15}/></a>:<a className="product-link" href="#/collection">Back to collection <ArrowLeft size={15}/></a>}
+ <div className="purchase-actions"><button className="primary w-full" onClick={()=>onAdd(p,footwear?system+' '+size:size)}>Add to Cart <ShoppingBag size={17}/></button><button className={'wish-button '+(saved?'saved':'')} aria-label={saved?'Remove from wishlist':'Save to wishlist'} aria-pressed={saved} onClick={()=>toggleWish(p.id)}><Heart size={22} fill={saved?'currentColor':'none'}/></button></div>
+ <p className="description">{p.description}</p>
+ <details><summary>Details & care <ChevronDown size={14}/></summary><p>{footwear?'Concept footwear: brush clean with a soft dry cloth and protect from excess moisture.':p.categoryId==='winter'?'Concept outerwear: check the fabric care label; professional care recommended.':'Concept product: follow the fabric care label and clean gently.'}</p></details>
+ {modal?<a className="product-link" href={'#/product/'+p.id} onClick={onClose}>View product page <ArrowUpRight size={15}/></a>:<a className="product-link" href={'#/rail/'+p.categoryId}>Back to the rail <ArrowLeft size={15}/></a>}
  </motion.div></div>
 }
-function ProductModal({p,onClose,onAdd}){
+function ProductModal({p,onClose,...props}){
  const ref=useRef(null);useModal(ref,onClose);
- return <motion.div ref={ref} role="dialog" aria-modal="true" aria-label={p.name} className="product-modal" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:.25}}><Close onClick={onClose}/><ProductInfo p={p} onAdd={onAdd} modal onClose={onClose}/></motion.div>
+ return <motion.div ref={ref} role="dialog" aria-modal="true" aria-label={p.name} className="product-modal" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:.25}}><Close onClick={onClose}/><ProductInfo p={p} {...props} modal onClose={onClose}/></motion.div>
 }
-function Collection({onProduct}){
- const [category,setCategory]=useState('All'),[sort,setSort]=useState('featured');
- const list=products.filter(p=>category==='All'||p.category===category).sort((a,b)=>sort==='low'?a.price-b.price:sort==='high'?b.price-a.price:Number(a.id)-Number(b.id));
- return <main className="page collection"><div className="page-intro"><div><p className="eyebrow">COLLECTION 01 / 15 OBJECTS</p><h1>The everyday uniform.</h1></div><a href="#/home" className="underlink">Explore the rail <ArrowUpRight size={16}/></a></div><div className="collection-toolbar"><div className="filters">{['All','Hoodies','Sweatshirts'].map(c=><button className={category===c?'selected':''} onClick={()=>setCategory(c)} key={c}>{c}</button>)}</div><label className="sort">Sort by <select value={sort} onChange={e=>setSort(e.target.value)}><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></label></div>
- <div className="collection-list">{list.map(p=><button key={p.id} className="collection-row" onClick={()=>onProduct(p)}><span className="eyebrow">{p.id}</span><Image p={p}/><span className="item-title">{p.name}<small>{p.color}</small></span><span>{money(p.price)}</span><ArrowUpRight size={19}/></button>)}</div></main>
+function ProductList({list,onProduct,wishlist=[],toggleWish}){
+ return <div className="collection-list">{list.length===0?<p className="empty-list">No products match your selection. Try another filter.</p>:list.map(p=><motion.div layout key={p.id} className="collection-line"><button className="collection-row" onClick={()=>onProduct(p)}><span className="eyebrow">{p.id}</span><Image p={p} loading="lazy"/><span className="item-title">{p.name}<small>{p.color} · {p.gender} · {p.kind} {p.isNew?' · NEW':''}</small></span><span>{money(p.price)}{p.originalPrice&&<del className="sale-price">{money(p.originalPrice)}</del>}</span><ArrowUpRight size={19}/></button><button className={'list-wish '+(wishlist.includes(p.id)?'saved':'')} onClick={()=>toggleWish(p.id)} aria-label={wishlist.includes(p.id)?'Remove '+p.name+' from wishlist':'Save '+p.name+' to wishlist'}><Heart size={18} fill={wishlist.includes(p.id)?'currentColor':'none'}/></button></motion.div>)}</div>
+}
+function Collection({onProduct,preset='all',wishlist,toggleWish}){
+ const [category,setCategory]=useState(preset),[gender,setGender]=useState('All'),[sort,setSort]=useState('featured');
+ const list=products.filter(p=>(category==='all'||category==='new'&&p.isNew||category==='sale'&&p.isSale||p.categoryId===category)&&(gender==='All'||p.gender===gender||p.gender==='Unisex')).sort((a,b)=>sort==='low'?a.price-b.price:sort==='high'?b.price-a.price:0);
+ return <main className="page collection"><div className="page-intro"><div><p className="eyebrow">{list.length} OBJECTS / ATELIER RAIL</p><h1>{category==='new'?'New arrivals.':category==='sale'?'The archive sale.':gender==='Women'?'The women’s edit.':category==='all'?'Find your uniform.':categoryById(category).title+'.'}</h1></div><a href={'#/rail/'+(collections.some(c=>c.id===category)?category:'essentials')+(gender==='All'?'':'/'+gender.toLowerCase())} className="underlink">Explore the rail <ArrowUpRight size={16}/></a></div>
+ <div className="collection-toolbar"><div className="filters category-filters">{[['all','All'],...collections.map(c=>[c.id,c.label]),['new','New'],['sale','Sale']].map(([id,label])=><button className={category===id?'selected':''} onClick={()=>setCategory(id)} key={id}>{label}</button>)}</div></div>
+ <div className="collection-toolbar secondary-toolbar"><div className="filters">{['All','Men','Women'].map(g=><button key={g} className={gender===g?'selected':''} onClick={()=>setGender(g)}>{g==='All'?'All styles':g}</button>)}</div><label className="sort">Sort by <select value={sort} onChange={e=>setSort(e.target.value)}><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></label></div>
+ <ProductList list={list} onProduct={onProduct} wishlist={wishlist} toggleWish={toggleWish}/></main>
+}
+function SavedPage({kind,ids,onProduct,wishlist,toggleWish}){
+ const list=ids.map(id=>products.find(p=>p.id===id)).filter(Boolean);
+ return <main className="page collection"><div className="page-intro"><div><p className="eyebrow">{list.length} OBJECTS</p><h1>{kind==='wishlist'?'Your wishlist.':'Recently viewed.'}</h1></div><a className="underlink" href="#/collection">Browse all products <ArrowUpRight size={16}/></a></div><ProductList list={list} onProduct={onProduct} wishlist={wishlist} toggleWish={toggleWish}/><div className="saved-nav"><a href="#/wishlist" className="underlink">Wishlist</a><a href="#/recent" className="underlink">Recently viewed</a></div></main>
 }
 function SearchPanel({onClose,onProduct}){
  const ref=useRef(null);useModal(ref,onClose);const [query,setQuery]=useState('');
- const matches=products.filter(p=>[p.name,p.color,p.category].join(' ').toLowerCase().includes(query.toLowerCase()));
- return <motion.div className="overlay" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><motion.section ref={ref} role="dialog" aria-modal="true" aria-label="Search products" className="search-panel" initial={{y:-30}} animate={{y:0}} exit={{y:-30}}><Close onClick={onClose}/><h2>Find your uniform.</h2><label className="search-input"><Search size={22}/><input placeholder="Search garments, colors…" value={query} onChange={e=>setQuery(e.target.value)} autoFocus/></label><p className="eyebrow">{matches.length} RESULTS</p><div className="search-results">{matches.map(p=><button className="search-result" key={p.id} onClick={()=>{onClose();onProduct(p)}}><Image p={p}/><span>{p.name}<small>{p.color}</small></span><span>{money(p.price)}</span><ArrowUpRight size={16}/></button>)}</div></motion.section></motion.div>
+ const matches=products.filter(p=>[p.name,p.color,p.category,p.gender,p.kind,p.description].join(' ').toLowerCase().includes(query.toLowerCase()));
+ return <motion.div className="overlay" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}><motion.section ref={ref} role="dialog" aria-modal="true" aria-label="Search products" className="search-panel" initial={{y:-30}} animate={{y:0}} exit={{y:-30}}><Close onClick={onClose}/><h2>Find your uniform.</h2><label className="search-input"><Search size={22}/><input placeholder="Search products, colors, styles…" value={query} onChange={e=>setQuery(e.target.value)} autoFocus/></label><p className="eyebrow">{matches.length} RESULTS</p><div className="search-results">{matches.map(p=><button className="search-result" key={p.id} onClick={()=>{onClose();onProduct(p)}}><Image p={p}/><span>{p.name}<small>{p.color}</small></span><span>{money(p.price)}</span><ArrowUpRight size={16}/></button>)}</div></motion.section></motion.div>
 }
 function Cart({items,change,onClose,onCheckout}){
  const ref=useRef(null);useModal(ref,onClose);
@@ -77,17 +92,27 @@ function Checkout({items,clear}){
 function Studio(){return <main className="page studio"><p className="eyebrow">THE STUDIO</p><div className="studio-layout"><div><h1>Less noise.<br/>More form.</h1><p>Atelier Rail is a concept for considered streetwear. A study in familiar silhouettes, material and restraint.</p><p>Collection 01 focuses on the things we reach for every day: relaxed crews, substantial hoodies and quiet tonal colors.</p><a href="#/collection" className="underlink">Discover the collection <ArrowUpRight size={17}/></a></div><div className="studio-image"><Image p={products[2]}/><span className="eyebrow">FIELD ZIP / FOREST</span></div></div></main>}
 function Contact(){const [sent,setSent]=useState(false);return <main className="page narrow"><p className="eyebrow">GET IN TOUCH</p><h1 className="page-title">We’re here.</h1><p className="muted">Questions about sizing, garments or the concept? Try the demo contact form.</p><form onSubmit={e=>{e.preventDefault();setSent(true)}} className="form-stack"><label className="field">Name<input required/></label><label className="field">Email<input type="email" required/></label><label className="field">Message<textarea required rows={5}/></label><button className="primary">Send demo message <ArrowRight size={16}/></button>{sent&&<p role="status">Message validated locally. No email was sent.</p>}</form></main>}
 function Account(){const [email,setEmail]=useState(''),[show,setShow]=useState(false);return <main className="page narrow"><p className="eyebrow">YOUR ATELIER</p><h1 className="page-title">Account.</h1><p className="muted">Explore the sign-in experience. This demo has no authentication backend.</p><form className="form-stack" onSubmit={e=>{e.preventDefault();setShow(true)}}><label className="field">Email address<input type="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label><button type="submit" className="primary">Continue <ArrowRight size={16}/></button>{show&&<p role="status">Email validated. Live sign-in is not connected.</p>}</form></main>}
-function Footer(){return <footer className="site-footer"><span>ATELIER RAIL © 2026</span><a href="#/studio">About the studio</a><a href="#/contact">Contact</a><span>USD / EN</span></footer>}
+function Footer(){return <footer className="site-footer"><span>ATELIER RAIL © 2026</span><a href="#/studio">About the studio</a><a href="#/contact">Contact</a><a href="#/recent">Recently viewed</a><a href="#/wishlist">Wishlist</a><span>USD / EN</span></footer>}
+function useStored(key,initial){
+ const [value,setValue]=useState(()=>{try{return JSON.parse(localStorage.getItem(key)||'null')??initial}catch{return initial}});
+ useEffect(()=>{try{localStorage.setItem(key,JSON.stringify(value))}catch{}},[key,value]);return [value,setValue]
+}
 function App(){
  const route=useRoute(); const [selected,setSelected]=useState(null),[panel,setPanel]=useState(null);
+ const [wishlist,setWishlist]=useStored('atelier-wishlist-v1',[]),[recent,setRecent]=useStored('atelier-recent-v1',[]),[theme,setTheme]=useStored('atelier-theme-v1','light');
  const [cart,setCart]=useState(()=>{try{return JSON.parse(localStorage.getItem('atelier-bag-v1')||'[]').map(i=>({...i,p:products.find(p=>p.id===i.id)})).filter(i=>i.p&&i.qty>0)}catch{return []}});
  useEffect(()=>{try{localStorage.setItem('atelier-bag-v1',JSON.stringify(cart.map(({p,...i})=>({...i,id:p.id}))))}catch{}},[cart]);
+ useEffect(()=>{document.documentElement.dataset.theme=theme},[theme]);
  useEffect(()=>{setSelected(null);setPanel(null)},[route]);
  useEffect(()=>{document.body.style.overflow=selected||panel?'hidden':'';return()=>{document.body.style.overflow=''}},[selected,panel]);
+ const recordView=p=>setRecent(ids=>ids[0]===p.id?ids:[p.id,...ids.filter(id=>id!==p.id)].slice(0,16));
+ const openProduct=p=>{setSelected(p);recordView(p)};
+ const toggleWish=id=>setWishlist(ids=>ids.includes(id)?ids.filter(i=>i!==id):[id,...ids]);
  const add=(p,size)=>{const key=p.id+'-'+size;setCart(items=>items.some(i=>i.key===key)?items.map(i=>i.key===key?{...i,qty:i.qty+1}:i):[...items,{key,p,size,qty:1}]);setSelected(null);setPanel('cart')};
  const change=(key,delta)=>setCart(items=>items.map(i=>i.key===key?{...i,qty:i.qty+delta}:i).filter(i=>i.qty>0));
- const product=products.find(p=>route==='product/'+p.id);
- let page=route==='home'?<Rail onProduct={setSelected} selected={selected}/>:route==='collection'?<Collection onProduct={setSelected}/>:product?<ProductInfo key={product.id} p={product} onAdd={add}/>:route==='studio'?<Studio/>:route==='contact'?<Contact/>:route==='account'?<Account/>:route==='checkout'?<Checkout items={cart} clear={()=>setCart([])}/>:<main className="page"><h1 className="page-title">Page not found.</h1><a href="#/home">Back to the rail</a></main>;
- return <MotionConfig reducedMotion="user"><LayoutGroup><Header route={route} count={cart.reduce((s,i)=>s+i.qty,0)} onSearch={()=>setPanel('search')} onCart={()=>setPanel('cart')}/><div className="app-content" inert={selected||panel?'':undefined}>{page}</div>{route!=='home'&&<Footer/>}<AnimatePresence>{selected&&<ProductModal key={selected.id} p={selected} onClose={()=>setSelected(null)} onAdd={add}/>}</AnimatePresence><AnimatePresence>{panel==='search'&&<SearchPanel key="search" onClose={()=>setPanel(null)} onProduct={setSelected}/ >}{panel==='cart'&&<Cart key="cart" items={cart} change={change} onClose={()=>setPanel(null)} onCheckout={()=>{setPanel(null);go('checkout')}}/>}</AnimatePresence></LayoutGroup></MotionConfig>
+ const parts=route.split('/'), product=products.find(p=>route==='product/'+p.id), isRail=route==='home'||parts[0]==='rail', category=categoryById(parts[1]).id, gender=parts[2]==='women'?'Women':parts[2]==='men'?'Men':'All';
+ const shared={wishlist,toggleWish,onView:recordView,onAdd:add};
+ let page=isRail?<Rail key={category+'-'+gender} category={category} gender={gender} onProduct={openProduct} selected={selected}/>:parts[0]==='collection'?<Collection key={route} preset={parts[1]||'all'} onProduct={openProduct} {...shared}/>:product?<ProductInfo key={product.id} p={product} {...shared}/>:route==='wishlist'||route==='recent'?<SavedPage kind={route} ids={route==='wishlist'?wishlist:recent} onProduct={openProduct} {...shared}/>:route==='studio'?<Studio/>:route==='contact'?<Contact/>:route==='account'?<Account/>:route==='checkout'?<Checkout items={cart} clear={()=>setCart([])}/>:<main className="page"><h1 className="page-title">Page not found.</h1><a href="#/home">Back to the rail</a></main>;
+ return <MotionConfig reducedMotion="user"><LayoutGroup><Header route={route} count={cart.reduce((s,i)=>s+i.qty,0)} wishCount={wishlist.length} theme={theme} onTheme={()=>setTheme(t=>t==='light'?'dark':'light')} onSearch={()=>setPanel('search')} onCart={()=>setPanel('cart')}/><div className="app-content" inert={selected||panel?'':undefined}>{page}</div>{!isRail&&<Footer/>}<AnimatePresence>{selected&&<ProductModal key={selected.id} p={selected} onClose={()=>setSelected(null)} {...shared}/>}</AnimatePresence><AnimatePresence>{panel==='search'&&<SearchPanel key="search" onClose={()=>setPanel(null)} onProduct={openProduct}/ >}{panel==='cart'&&<Cart key="cart" items={cart} change={change} onClose={()=>setPanel(null)} onCheckout={()=>{setPanel(null);go('checkout')}}/>}</AnimatePresence></LayoutGroup></MotionConfig>
 }
 createRoot(document.getElementById('root')).render(<App/>);

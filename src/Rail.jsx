@@ -1,9 +1,10 @@
 import {useEffect,useRef,useState} from 'react';
 import {motion} from 'framer-motion';
 import {ChevronLeft,ChevronRight,MoveHorizontal,ArrowUpRight} from 'lucide-react';
-import {products,money} from './products';
+import {collections,categoryById,byCollection,money} from './products';
 import {wrap,lerp,railTransform} from './physics';
-export default function Rail({onProduct,selected}){
+export default function Rail({onProduct,selected,category='essentials',gender='All'}){
+ const collection=categoryById(category), products=byCollection(collection.id,gender), floating=collection.mode==='floating';
  const stage=useRef(null), nodes=useRef([]), hovered=useRef(null), drag=useRef(null), clicked=useRef(false);
  const position=useRef(0), target=useRef(0), speed=useRef(0), width=useRef(0), step=useRef(120);
  const [focus,setFocus]=useState(products[0]); const shown=useRef(products[0].id);
@@ -11,7 +12,7 @@ export default function Rail({onProduct,selected}){
  useEffect(()=>{
    const el=stage.current; let frame,last=0; 
    // Width is measured only on resize, not each animation frame.
-   const resize=()=>{width.current=el.clientWidth;step.current=Math.max(84,Math.min(153,width.current/8.4));};
+   const resize=()=>{width.current=el.clientWidth;step.current=Math.max(floating?110:84,Math.min(floating?225:160,width.current/(floating?5.6:8.4)),(width.current+200)/products.length);};
    resize();const observer=new ResizeObserver(resize);observer.observe(el);
    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
    const wheel=e=>{e.preventDefault(); const movement=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY; target.current-=movement*(e.deltaMode===1?14:1)*.6;speed.current=0;};
@@ -27,6 +28,8 @@ export default function Rail({onProduct,selected}){
        const x=wrap(i*step.current+position.current+span/2,span)-span/2+width.current/2;
        const near=Math.abs(x-width.current/2);if(near<nearest){nearest=near;center=products[i];}
        const f=railTransform(x,width.current,velocity,hovered.current===products[i].id);
+       // Floating objects have a wider silhouette, subtle depth and a slower roll.
+       if(floating){f.angle*=.65;f.scaleX=.8+.2*f.scaleX;f.y+=Math.abs(x-width.current/2)/width.current*25-(reduced?0:Math.sin(time/1000+i*.85)*4);f.swing*=.55;}
        node.style.transform=`translate3d(${x}px,${f.y}px,0) rotateZ(${f.swing}deg) rotateY(${f.angle}deg) scale(${f.scale*f.scaleX},${f.scale})`;
        node.style.opacity=f.opacity;node.style.zIndex=String(Math.round(100-near/width.current*100));
        node.style.visibility=near>width.current/2+180?'hidden':'visible';
@@ -44,20 +47,24 @@ export default function Rail({onProduct,selected}){
    if(d.moved){target.current+=dx;speed.current=Math.max(-24,Math.min(24,dx/Math.max(8,now-d.time)*16.667));}d.last=e.clientX;d.time=now;};
  const pointerEnd=e=>{if(!drag.current)return;clicked.current=drag.current.moved;if(performance.now()-drag.current.time>90)speed.current=0;drag.current=null;setActive(false);if(stage.current.hasPointerCapture(e.pointerId))stage.current.releasePointerCapture(e.pointerId);};
  const shift=direction=>{target.current+=direction*step.current;speed.current=0;};
- return <section className="rail-page" aria-label="Interactive clothing collection">
-    <div className="rail-header"><p className="eyebrow">NEW COLLECTION <span className="sep">|</span> PREMIUM STREETWEAR</p><h1>Objects to wear<span>.</span></h1><p className="edition">COLLECTION 01 — THE EVERYDAY UNIFORM</p></div>
-    <div ref={stage} className={'rail-stage '+(active?'grabbing':'')} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd} onPointerLeave={e=>{if(!active)pointerEnd(e)}} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();shift(e.key==='ArrowLeft'?1:-1)}}} tabIndex={0} aria-label="Drag, swipe, scroll or use the arrow keys to browse fifteen garments">
-      <div className="rail-bar"/><div className="rail-ruler"><span>01</span><span>15</span></div>
+ return <section className="rail-page" aria-label={collection.label+ " interactive collection"}>
+    <div className="rail-top">
+    <nav className="category-nav" aria-label="Shop by collection">{collections.map(c=><a key={c.id} href={'#/rail/'+c.id+(gender!=='All'?'/'+gender.toLowerCase():'')} className={c.id===collection.id?'category-active':''} aria-current={c.id===collection.id?'page':undefined}>{c.label}</a>)}</nav>
+    <div className="rail-header"><p className="eyebrow">NEW COLLECTION <span className="sep">|</span> PREMIUM STREETWEAR</p><motion.h1 initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} transition={{duration:.45}}>{collection.title}<span>.</span></motion.h1><p className="edition">{collection.eyebrow} / {products.length} OBJECTS</p></div>
+    <div className="gender-nav" aria-label="Filter collection by audience">{['All','Men','Women'].map(g=><a key={g} className={gender===g?'gender-active':''} href={'#/rail/'+collection.id+(g==='All'?'':'/'+g.toLowerCase())}>{g==='All'?'All styles':g}</a>)}</div>
+    </div>
+    <motion.div ref={stage} initial={{opacity:0}} animate={{opacity:1}} transition={{duration:.42}} className={'rail-stage '+(floating?'float-stage ':'')+(category==='trousers'?'trouser-stage ':'')+(active?'grabbing':'')} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd} onPointerLeave={e=>{if(!active)pointerEnd(e)}} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();shift(e.key==='ArrowLeft'?1:-1)}}} tabIndex={0} aria-label="Drag, swipe, scroll or use arrow keys to browse products">
+      {!floating&&<div className="rail-bar"/>}<div className="rail-ruler"><span>01</span><span>{String(products.length).padStart(2,"0")}</span></div>
       {products.map((p,i)=><div key={p.id} ref={el=>nodes.current[i]=el} className="rail-item">
         <motion.button layoutId={'garment-'+p.id} className="garment-button" aria-label={p.name+', '+money(p.price)} onPointerEnter={e=>{if(e.pointerType==='mouse'&&!drag.current)hovered.current=p.id}} onPointerLeave={()=>{if(hovered.current===p.id)hovered.current=null}} onFocus={()=>{hovered.current=p.id;target.current=-i*step.current}} onBlur={()=>hovered.current=null} onClick={()=>{if(!clicked.current)onProduct(p);clicked.current=false}}>
           <img src={p.front} alt={p.name} draggable="false" style={{filter:p.filter}}/><span className="price-tag">{money(p.price).replace('.00','')}</span>
         </motion.button>
       </div>)}
-    </div>
+    </motion.div>
     <div className="rail-footer">
-      <div className="current"><p className="eyebrow">NOW VIEWING <span>{focus.id} / 15</span></p><h2>{focus.name}</h2><div>{money(focus.price)} <span className="muted">· {focus.color}</span></div></div>
-      <div className="rail-controls"><div className="control-buttons"><button aria-label="Previous garment" onClick={()=>shift(1)}><ChevronLeft size={18}/></button><span className="position-line"><i style={{width:`${Number(focus.id)/15*100}%`}}/></span><button aria-label="Next garment" onClick={()=>shift(-1)}><ChevronRight size={18}/></button></div><p><MoveHorizontal size={13}/> DRAG OR SCROLL TO EXPLORE</p></div>
-      <div className="rail-description"><p>Crafted in heavyweight fleece.<br/>Cut oversized. Made to last.</p><a href="#/collection">Shop the Collection <ArrowUpRight size={15}/></a></div>
+      <div className="current"><p className="eyebrow">NOW VIEWING <span>{String(products.indexOf(focus)+1).padStart(2,"0")} / {products.length}</span></p><h2>{focus.name}</h2><div>{money(focus.price)} <span className="muted">· {focus.color}</span></div></div>
+      <div className="rail-controls"><div className="control-buttons"><button aria-label="Previous product" onClick={()=>shift(1)}><ChevronLeft size={18}/></button><span className="position-line"><i style={{width:`${(products.indexOf(focus)+1)/products.length*100}%`}}/></span><button aria-label="Next product" onClick={()=>shift(-1)}><ChevronRight size={18}/></button></div><p><MoveHorizontal size={13}/> DRAG OR SCROLL TO EXPLORE</p></div>
+      <div className="rail-description"><p>{collection.description}</p><a href={'#/collection/'+collection.id}>Shop the Collection <ArrowUpRight size={15}/></a></div>
     </div>
  </section>;
 }
