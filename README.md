@@ -120,3 +120,11 @@ The public storefront is now branded **VELMORA**. The repository and Pages URL r
 - The fit assistant uses clearly labeled illustrative charts; replace these with verified measurements before accepting orders.
 - Footwear packing is CSS spatial animation using front/back artwork, an open carton, tissue, and a closing lid. It is not a true scanned 3D shoe model.
 - The existing Supabase inventory verification and real-checkout protections are unchanged.
+
+### Phase 1 — Editorial shopping and mobile experience
+
+- **Lookbook** (`#/lookbook`): two original WebP editorial concepts with seven interactive product hotspots, linked to the catalog. Positions and product IDs are in `src/editorial.js`.
+- **Styling room** (`#/fitting-room` or `#/fitting-room/01`): an adjustable 2D styling overlay with optional local photo, never sent to the server. It is not a true AI try-on or a sizing tool; photos and styling references are illustrative.
+- **Mobile**: fixed five-item navigation, a size-aware sticky purchase action and touch swipes for product front/back views. The original rail stays on the home page.
+- React manages the selected products, image references and overlay controls; Framer Motion supplies editorial transitions; CSS/Tailwind handles the responsive layout. Editorial WebP images are optimized for the web.
+- The database inventory/preview distinction and checkout safeguards are unchanged. Run `npm test`, `npm run sync:static`, and `npm run check:static` before publishing.
