@@ -12,7 +12,7 @@ function largestIsland(mask,w,h){
  }
  const output=new Uint8Array(mask.length);for(const i of best)output[i]=1;return output;
 }
-async function photoSource(url,filter,cell){
+export async function photoSource(url,filter,cell){
  const img=new Image();img.crossOrigin='anonymous';img.src=url;await img.decode();
  const sx=cell==null?0:Math.floor((cell%4)*img.naturalWidth/4),sy=cell==null?0:Math.floor(Math.floor(cell/4)*img.naturalHeight/2);
  const sw=cell==null?img.naturalWidth:Math.floor((cell%4+1)*img.naturalWidth/4)-sx,sh=cell==null?img.naturalHeight:Math.floor((Math.floor(cell/4)+1)*img.naturalHeight/2)-sy;
@@ -23,13 +23,20 @@ async function photoSource(url,filter,cell){
   const j=i*4,r=data[j],g=data[j+1],b=data[j+2];
   // The sandal sheet is on pale blush. Keep material chroma and dark edges,
   // not the background or faint ground shadow.
-  raw[i]=cell==null?+(data[j+3]>165):+(Math.hypot(r-bg[0],g-bg[1],b-bg[2])>35&&(r+g+b<bg.reduce((a,b)=>a+b)-34||Math.abs(r-g)>21||Math.abs(g-b)>22));
+  raw[i]=cell==null?+(data[j+3]>165):+(Math.hypot(r-bg[0],g-bg[1],b-bg[2])>21&&(r+g+b<bg.reduce((a,b)=>a+b)-24||Math.abs(r-g)>20||g-b>bg[1]-bg[2]+6));
  }
  const mask=largestIsland(raw,sw,sh);let x0=sw,y0=sh,x1=0,y1=0;
  for(let i=0;i<mask.length;i++)if(mask[i]){let x=i%sw,y=Math.floor(i/sw);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
  if(x1-x0<10||y1-y0<10)throw Error('No usable footwear silhouette');
  // Keep all catalog detail pixels; remove only isolated background regions.
- for(let i=0;i<mask.length;i++)data[i*4+3]=mask[i]?255:0;
+ for(let i=0;i<mask.length;i++){
+  const x=i%sw,y=Math.floor(i/sw),j=i*4;
+  if(mask[i]){data[j+3]=cell==null?data[j+3]:255;continue}
+  // Retain a one-pixel antialiased rim on a photographic cutout.
+  const near=(x>0&&mask[i-1])||(x<sw-1&&mask[i+1])||(y>0&&mask[i-sw])||(y<sh-1&&mask[i+sw]);
+  if(!near){data[j+3]=0;continue}
+  if(cell!=null){const d=Math.hypot(data[j]-bg[0],data[j+1]-bg[1],data[j+2]-bg[2]);data[j+3]=Math.round(255*clamp((d-7)/26))}
+ }
  ctx.putImageData(im,0,0);
  const out=canvas(x1-x0+3,y1-y0+3);out.getContext('2d').drawImage(c,x0,y0,x1-x0+1,y1-y0+1,1,1,x1-x0+1,y1-y0+1);
  return out;
