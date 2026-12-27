@@ -19,7 +19,7 @@ import Studio from './Studio';
 import Stylist from './Stylist';
 import HomeSections from './HomeSections';
 import Entrance from './Entrance';
-import {shouldShowEntrance,rememberEntrance} from './entrance';
+import {shouldShowEntrance} from './entrance';
 import {normalizeTheme,sectionsForDevice} from './storefront-theme';
 import FootwearStudio from './FootwearStudio';
 import './style.css';
@@ -120,9 +120,9 @@ function useStored(key,initial){
 }
 function App(){
  const route=useRoute(); const brand=useBrand();
- const [introPending,setIntroPending]=useState(()=>{try{return shouldShowEntrance(route,window.sessionStorage)}catch{return route==='home'}});
- const showIntro=route==='entrance'||(route==='home'&&introPending);
- const finishIntro=destination=>{try{rememberEntrance(window.sessionStorage)}catch{}setIntroPending(false);if(route!==destination)go(destination);}; const [selected,setSelected]=useState(null),[panel,setPanel]=useState(null),[revision,setRevision]=useState(0);
+ const [introRoute,setIntroRoute]=useState(()=>shouldShowEntrance(route,performance.getEntriesByType('navigation')[0]?.type==='reload')?route:null);
+ const showIntro=route==='entrance'||introRoute===route;
+ const finishIntro=destination=>{setIntroRoute(null);if(route!==destination)go(destination);}; const [selected,setSelected]=useState(null),[panel,setPanel]=useState(null),[revision,setRevision]=useState(0);
  const {user}=useSession();
  const [guestWish,setGuestWish]=useStored('atelier-wishlist-v1',[]),[accountWish,setAccountWish]=useState([]),[recent,setRecent]=useStored('atelier-recent-v1',[]),[theme,setTheme]=useStored('atelier-theme-v1','light');
  const [cart,setCart]=useState(()=>{try{return JSON.parse(localStorage.getItem('atelier-bag-v1')||'[]').map(i=>({...i,p:products.find(p=>p.id===i.id)})).filter(i=>i.p&&i.qty>0)}catch{return []}});

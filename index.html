@@ -13,7 +13,7 @@
     .boot-status p { font-size: 13px; color: #62605c; }
     .boot-status a { color: inherit; }
   </style>
-  <script type="module" crossorigin src="./assets/index-DJWi2iqa.js"></script>
+  <script type="module" crossorigin src="./assets/index-DxeS7VmM.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/react-C58kSzQO.js">
   <link rel="modulepreload" crossorigin href="./assets/vendor-b1kUoMzg.js">
   <link rel="modulepreload" crossorigin href="./assets/supabase-BoJ8mYck.js">
@@ -26,7 +26,7 @@
     try {
       const route=location.hash.replace(/^#\/?/,'')||'home';
       const auth=new URLSearchParams(location.search);
-      if (!auth.has('code') && !auth.has('recovery') && (route==='entrance'||(route==='home'&&sessionStorage.getItem('velmora-entrance-v1')!=='seen'))) {
+      if (!auth.has('code') && !auth.has('recovery') && (route==='entrance'||route==='home'||(performance.getEntriesByType('navigation')[0]?.type==='reload'&&/^(collection|rail|product|lookbook|fitting-room|wishlist|recent|footwear-studio|studio|stylist|contact)(\/|$)/.test(route)))) {
         const preload=document.createElement('link');
         preload.rel='preload'; preload.as='image';
         preload.href=matchMedia('(max-width: 600px)').matches?'./garments/entrance-mobile.webp':'./garments/entrance-boutique.webp';

@@ -21,7 +21,7 @@
     try {
       const route=location.hash.replace(/^#\/?/,'')||'home';
       const auth=new URLSearchParams(location.search);
-      if (!auth.has('code') && !auth.has('recovery') && (route==='entrance'||(route==='home'&&sessionStorage.getItem('velmora-entrance-v1')!=='seen'))) {
+      if (!auth.has('code') && !auth.has('recovery') && (route==='entrance'||route==='home'||(performance.getEntriesByType('navigation')[0]?.type==='reload'&&/^(collection|rail|product|lookbook|fitting-room|wishlist|recent|footwear-studio|studio|stylist|contact)(\/|$)/.test(route)))) {
         const preload=document.createElement('link');
         preload.rel='preload'; preload.as='image';
         preload.href=matchMedia('(max-width: 600px)').matches?'./garments/entrance-mobile.webp':'./garments/entrance-boutique.webp';
