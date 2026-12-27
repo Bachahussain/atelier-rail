@@ -1,7 +1,7 @@
 // Public presentation configuration. No credentials, HTML or external navigation.
-export const navigationLinks=[['home','The Rail'],['collection','Collections'],['rail/winter/women','Women'],['collection/new','New'],['collection/sale','Sale'],['lookbook','Lookbook'],['stylist','Stylist'],['studio','Studio'],['footwear-studio','Shoe Studio']];
+export const navigationLinks=[['home','The Rail'],['collection','Collections'],['collection/all/men','Men'],['rail/winter/women','Women'],['collection/new','New'],['collection/sale','Sale'],['lookbook','Lookbook'],['stylist','Stylist'],['studio','Studio'],['footwear-studio','Footwear']];
 export const footerLinks=[['studio','About the studio'],['footwear-studio','Footwear studio'],['contact','Contact'],['lookbook','Lookbook'],['fitting-room','Styling room'],['stylist','Personal stylist'],['recent','Recently viewed'],['wishlist','Wishlist']];
-export const destinations=[...new Map([...navigationLinks,...footerLinks,['entrance','Cinematic entrance'],...['essentials','winter','shirts','trousers','footwear','accessories'].map(c=>['collection/'+c,c[0].toUpperCase()+c.slice(1)])]).entries()];
+export const destinations=[...new Map([...navigationLinks,...footerLinks,['entrance','Cinematic entrance'],['entrance/men','Men’s entrance'],['entrance/women','Women’s entrance'],['entrance/footwear','Footwear entrance'],...['essentials','winter','shirts','trousers','footwear','accessories'].map(c=>['collection/'+c,c[0].toUpperCase()+c.slice(1)])]).entries()];
 const routes=new Set(destinations.map(([r])=>r));
 export const safeRoute=(r,fallback='collection')=>routes.has(r)?r:fallback;
 export function safeBannerImage(value){

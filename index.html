@@ -13,11 +13,11 @@
     .boot-status p { font-size: 13px; color: #62605c; }
     .boot-status a { color: inherit; }
   </style>
-  <script type="module" crossorigin src="./assets/index-DxeS7VmM.js"></script>
+  <script type="module" crossorigin src="./assets/index-Dchq1ARI.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/react-C58kSzQO.js">
   <link rel="modulepreload" crossorigin href="./assets/vendor-b1kUoMzg.js">
   <link rel="modulepreload" crossorigin href="./assets/supabase-BoJ8mYck.js">
-  <link rel="stylesheet" crossorigin href="./assets/index-DMfysEUg.css">
+  <link rel="stylesheet" crossorigin href="./assets/index-DaSS6hMD.css">
 </head>
 <body>
   <div id="root"><div class="boot-status" role="status"><strong>VELMORA</strong><p id="boot-message">Loading the collection…</p><noscript><p>Enable JavaScript to explore the store.</p></noscript></div></div>
@@ -26,10 +26,12 @@
     try {
       const route=location.hash.replace(/^#\/?/,'')||'home';
       const auth=new URLSearchParams(location.search);
-      if (!auth.has('code') && !auth.has('recovery') && (route==='entrance'||route==='home'||(performance.getEntriesByType('navigation')[0]?.type==='reload'&&/^(collection|rail|product|lookbook|fitting-room|wishlist|recent|footwear-studio|studio|stylist|contact)(\/|$)/.test(route)))) {
+      const category=/^entrance\/(men|women|footwear)$/.exec(route);
+      if (!auth.has('code') && !auth.has('recovery') && (category||route==='entrance'||route==='home'||(performance.getEntriesByType('navigation')[0]?.type==='reload'&&/^(collection|rail|product|lookbook|fitting-room|wishlist|recent|footwear-studio|studio|stylist|contact)(\/|$)/.test(route)))) {
         const preload=document.createElement('link');
         preload.rel='preload'; preload.as='image';
-        preload.href=matchMedia('(max-width: 600px)').matches?'./garments/entrance-mobile.webp':'./garments/entrance-boutique.webp';
+        const mobile=matchMedia('(max-width: 600px)').matches;
+        preload.href=category?'./garments/entrance-'+category[1]+(mobile?'-mobile':'')+'.webp':mobile?'./garments/entrance-mobile.webp':'./garments/entrance-boutique.webp';
         document.head.append(preload);
       }
     } catch {}
