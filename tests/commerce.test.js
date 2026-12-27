@@ -14,7 +14,7 @@ create table storage.objects(id uuid,bucket_id text); alter table storage.object
 grant usage on schema storage to anon,authenticated;
 insert into auth.users values ('00000000-0000-0000-0000-000000000001','admin@example.test'),('00000000-0000-0000-0000-000000000002','buyer@example.test'),('00000000-0000-0000-0000-000000000003','other@example.test');
 `);
-for(const f of ['202612260001_store.sql','202612260002_catalog.sql','202612260003_vip_catalog.sql','202612270004_brand_customization.sql','202612270005_owner_access.sql','202612270006_commerce_tools.sql']) await sql.exec(readFileSync(base+'supabase/migrations/'+f,'utf8'));
+for(const f of ['202612260001_store.sql','202612260002_catalog.sql','202612260003_vip_catalog.sql','202612270004_brand_customization.sql','202612270005_owner_access.sql','202612270006_commerce_tools.sql','202612270007_visual_builder_pos.sql']) await sql.exec(readFileSync(base+'supabase/migrations/'+f,'utf8'));
 const val=async(q,p=[])=>Object.values((await sql.query(q,p)).rows[0]||{})[0];
 assert.equal(await val('select count(*)::int from products'),140);
 await sql.exec("insert into store_admins(user_id,is_owner) values ('00000000-0000-0000-0000-000000000001',true)");
@@ -22,6 +22,9 @@ const role=async(id)=>{await sql.exec("reset role; set role authenticated");awai
 await role('00000000-0000-0000-0000-000000000002');
 assert.equal(await val('select is_store_admin()'),false);
 assert.equal(await val('select is_store_owner()'),false);
+assert.equal(await val('select count(*)::int from storefront_drafts'),0);
+await assert.rejects(sql.query("insert into storefront_drafts(id,sections) values(1,'[{}]')"),/row-level security/);
+await assert.rejects(sql.query("select record_pos_sale('00000000-0000-0000-0000-000000000009','[]','cash',0)"),/Administrator required/);
 await sql.query("insert into customer_addresses(user_id,label,name,phone,street,city,postal,country) values(auth.uid(),'Home','Buyer','12345678','Street','Lahore','00000','Pakistan')");
 await sql.query("insert into marketing_preferences(user_id,opted_in) values(auth.uid(),true)");
 await assert.rejects(sql.query("insert into marketing_preferences(user_id,opted_in) values('00000000-0000-0000-0000-000000000003',true)"),/row-level security/);
@@ -69,6 +72,17 @@ await role('00000000-0000-0000-0000-000000000003');assert.equal(await val('selec
 await role('00000000-0000-0000-0000-000000000001');await sql.query('select manage_order($1,$2)',[order,'processing']);await sql.query('select manage_order($1,$2)',[order,'packed']);assert.equal(await val('select status from orders'),'packed');await sql.query('select manage_order($1,$2)',[order,'cancelled']);
 assert.equal(await val("select stock from product_variants where product_id='01' and size='M'"),3);
 await assert.rejects(sql.query('select manage_order($1,$2)',[order,'cancelled']),/Invalid order transition/);
+await sql.query("insert into storefront_drafts(id,sections) values(1,'[{}]')");
+const posKey='00000000-0000-0000-0000-000000000009',price=await val("select price_cents from products where id='01'"),posCart=JSON.stringify([{product_id:'01',size:'M',quantity:1}]);
+await assert.rejects(sql.query("select record_pos_sale($1,$2,'cash',0)",[posKey,posCart]),/Prices changed/);
+assert.equal(await val("select stock from product_variants where product_id='01' and size='M'"),3);
+await sql.query("select record_pos_sale($1,$2,'cash',$3)",[posKey,posCart,price]);
+await sql.query("select record_pos_sale($1,$2,'cash',$3)",[posKey,posCart,price]);
+assert.equal(await val("select stock from product_variants where product_id='01' and size='M'"),2);
+assert.equal(await val('select count(*)::int from pos_sales'),1);
+await role('00000000-0000-0000-0000-000000000002');
+assert.equal(await val('select count(*)::int from pos_sales'),0);
+assert.equal(await val('select count(*)::int from storefront_drafts'),0);
 console.log('PASS: schema/seed, admin RLS, checkout disabled default, stock, quote price, coupon, tax, idempotency, rollback, customer isolation, cancellation restores stock');
 await sql.close();
 });

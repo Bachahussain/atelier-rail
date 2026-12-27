@@ -33,11 +33,11 @@ function BoutiqueRack({items,kind,paused,onProduct,onActive,selected}){
  </div>
 }
 
-export default function Studio({products,onProduct,selected,homeTitle}){
+export default function Studio({products,onProduct,selected,homeTitle,customText}){
  const [paused,setPaused]=useState(false),[bay,setBay]=useState('coats'),[active,setActive]=useState(null);
  const get=kind=>studioEdits[kind].map(id=>products.find(p=>p.id===id)).filter(Boolean);
  return <main className="boutique-page">
-  <header className="boutique-heading"><div><p className="eyebrow"><BrandName/> / THE STUDIO</p><h1>{homeTitle||"Step inside."}</h1></div><div className="boutique-intro"><p>Discover the collection in our virtual boutique. Explore moving rails, and select any piece to view it up close.</p><a href="#/footwear-studio" className="boutique-pause">Footwear studio <ArrowUpRight size={15}/></a><button className="boutique-pause" onClick={()=>setPaused(p=>!p)} aria-pressed={paused}>{paused?<Play size={15}/>:<Pause size={15}/>} {paused?'Play showroom':'Pause showroom'}</button></div></header>
+  <header className="boutique-heading"><div><p className="eyebrow"><BrandName/> / THE STUDIO</p><h1>{homeTitle||"Step inside."}</h1></div><div className="boutique-intro"><p>{customText||"Discover the collection in our virtual boutique. Explore moving rails, and select any piece to view it up close."}</p><a href="#/footwear-studio" className="boutique-pause">Footwear studio <ArrowUpRight size={15}/></a><button className="boutique-pause" onClick={()=>setPaused(p=>!p)} aria-pressed={paused}>{paused?<Play size={15}/>:<Pause size={15}/>} {paused?'Play showroom':'Pause showroom'}</button></div></header>
   <div className="boutique-mobile-tabs" aria-label="Choose showroom rack"><button aria-pressed={bay==='coats'} onClick={()=>setBay('coats')}>Winter coats</button><button aria-pressed={bay==='shirts'} onClick={()=>setBay('shirts')}>Shirts</button></div>
   <motion.section className={'boutique-viewport view-'+bay} aria-label="Interactive virtual fashion boutique" initial={{opacity:0}} animate={{opacity:1}} transition={{duration:.6}}>
    <div className="boutique-scene">

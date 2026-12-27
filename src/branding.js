@@ -1,5 +1,6 @@
+import {normalizeSections} from './page-builder.js';
 // Public brand fields; payment currency and checkout settings are separate.
-export const defaultBrand={store_name:'VELMORA',tagline:'Objects to wear',logo_url:'',brand_accent:'#a34f6b',brand_background:'#fff4f6',public_contact:'',font_style:'inter',announcement:'',home_title:'',home_category:'essentials',home_layout:'rail',social_instagram:'',social_facebook:'',seo_description:''};
+export const defaultBrand={store_name:'VELMORA',tagline:'Objects to wear',logo_url:'',brand_accent:'#a34f6b',brand_background:'#fff4f6',public_contact:'',font_style:'inter',announcement:'',home_title:'',home_category:'essentials',home_layout:'rail',social_instagram:'',social_facebook:'',seo_description:'',home_sections:null};
 export const normalizeBrand=(row={})=>{
  const clean={...defaultBrand};
  for(const key of Object.keys(clean))if(typeof row[key]==='string')clean[key]=row[key];
@@ -12,6 +13,7 @@ export const normalizeBrand=(row={})=>{
  clean.home_category=/^[a-z0-9-]+$/.test(clean.home_category)?clean.home_category:'essentials';
  clean.announcement=clean.announcement.slice(0,140);clean.home_title=clean.home_title.slice(0,100);clean.seo_description=clean.seo_description.slice(0,160);
  for(const [k,host] of [['social_instagram','instagram.com'],['social_facebook','facebook.com']]){try{const u=new URL(clean[k]);if(u.protocol!=='https:'||![host,'www.'+host].includes(u.hostname)||u.username||u.password)clean[k]=''}catch{clean[k]=''}}
+ clean.home_sections=Array.isArray(row.home_sections)?normalizeSections(row.home_sections,clean):null;
  return clean;
 };
 export const brandInitial=(name='VELMORA')=>Array.from(name.trim())[0]?.toUpperCase()||'V';
