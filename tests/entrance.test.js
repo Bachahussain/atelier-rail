@@ -1,0 +1,8 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {shouldShowEntrance,rememberEntrance,entranceKey,entranceDestination} from '../src/entrance.js';
+const storage=()=>{const s=new Map();return {getItem:k=>s.get(k),setItem:(k,v)=>s.set(k,v)}};
+test('first home visit shows welcome, dismissal persists for this session',()=>{const s=storage();assert.equal(shouldShowEntrance('home',s),true);rememberEntrance(s);assert.equal(s.getItem(entranceKey),'seen');assert.equal(shouldShowEntrance('home',s),false);assert.equal(shouldShowEntrance('home',storage()),true)});
+test('direct product, checkout, login and admin links never show intro; replay always available',()=>{const s=storage();for(const route of ['product/01','collection','account','checkout','admin','studio'])assert.equal(shouldShowEntrance(route,s),false);rememberEntrance(s);assert.equal(shouldShowEntrance('entrance',s),true)});
+test('navigation stays on approved store routes and tolerates disabled storage',()=>{assert.equal(entranceDestination('collection'),'collection');assert.equal(entranceDestination('skip'),'home');assert.equal(entranceDestination('https://example.com'),'home');const blocked={getItem(){throw Error()},setItem(){throw Error()}};assert.equal(shouldShowEntrance('home',blocked),true);assert.doesNotThrow(()=>rememberEntrance(blocked))});
+test('optimized desktop and mobile background assets exist',async()=>{const {statSync}=await import('node:fs');for(const name of ['entrance-boutique.webp','entrance-mobile.webp']){const f=new URL('../public/garments/'+name,import.meta.url);assert.ok(statSync(f).size>1000);assert.ok(statSync(f).size<700000)}});

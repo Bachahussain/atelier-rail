@@ -17,6 +17,17 @@
 <body>
   <div id="root"><div class="boot-status" role="status"><strong>VELMORA</strong><p id="boot-message">Loading the collection…</p><noscript><p>Enable JavaScript to explore the store.</p></noscript></div></div>
   <script>
+    // Preload the welcome photograph only when the visitor will see the entrance.
+    try {
+      const route=location.hash.replace(/^#\/?/,'')||'home';
+      const auth=new URLSearchParams(location.search);
+      if (!auth.has('code') && !auth.has('recovery') && (route==='entrance'||(route==='home'&&sessionStorage.getItem('velmora-entrance-v1')!=='seen'))) {
+        const preload=document.createElement('link');
+        preload.rel='preload'; preload.as='image';
+        preload.href=matchMedia('(max-width: 600px)').matches?'./garments/entrance-mobile.webp':'./garments/entrance-boutique.webp';
+        document.head.append(preload);
+      }
+    } catch {}
     // Leave an actionable message instead of a blank screen if the app module fails.
     setTimeout(() => {
       const message = document.getElementById('boot-message');
