@@ -603,3 +603,4 @@ body{background:var(--paper);color:var(--ink)}
 /* Keep the actual photograph visible in the CSS compatibility renderer too. */
 .packing-world.packing .carton-shoe{animation-name:pack-photo}
 @keyframes pack-photo{0%,7%{transform:translate3d(-50%,-50%,0) translateY(-132px) rotateY(0deg) scale(1.02)}22%,54%{transform:translate3d(-50%,-50%,0) translateY(-132px) rotateY(0deg) scale(1.02)}80%,100%{transform:translate3d(-50%,-50%,0) translateY(7px) rotateX(-45deg) scale(.68)}}
+.packing-sandal-fallback{position:absolute;inset:0;background-size:400% 200%;background-repeat:no-repeat}
