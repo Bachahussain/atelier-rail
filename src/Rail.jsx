@@ -3,7 +3,7 @@ import {motion} from 'framer-motion';
 import {ChevronLeft,ChevronRight,MoveHorizontal,ArrowUpRight,Box,Pause,Play} from 'lucide-react';
 import {collections,categoryById,byCollection,money} from './products';
 import {wrap,lerp,railTransform} from './physics';
-import {useBrand} from './Brand';
+import {useBrand,useMotionFactor} from './Brand';
 import ShoePacking from './ShoePacking';
 export default function Rail(props){
  const items=byCollection(props.category||'essentials',props.gender||'All');
@@ -11,7 +11,7 @@ export default function Rail(props){
  return <RailActive {...props}/>;
 }
 function RailActive({onProduct,selected,category='essentials',gender='All',classic=false,embedded=false,onCategory,onGender,onBrowse,customHeading,customText}){
- const brand=useBrand();
+ const brand=useBrand(),motionRate=useMotionFactor();
  const collection=categoryById(category), allProducts=byCollection(collection.id,gender);
  // Home keeps the original 15-piece rail, including the initial Transit Hoodie.
  const original=allProducts.filter(p=>!p.id.startsWith('vip-'));
@@ -20,7 +20,8 @@ function RailActive({onProduct,selected,category='essentials',gender='All',class
  const position=useRef(0), target=useRef(0), speed=useRef(0), width=useRef(0), step=useRef(120);
  const [focus,setFocus]=useState(products[0]); const shown=useRef(products[0].id);
  const [active,setActive]=useState(false),[packing,setPacking]=useState(null),[paused,setPaused]=useState(false);
- const pausedRef=useRef(false);
+ const pausedRef=useRef(false),motionRef=useRef(motionRate);
+ useEffect(()=>{motionRef.current=motionRate},[motionRate]);
  useEffect(()=>{pausedRef.current=paused||Boolean(packing)||Boolean(selected)},[paused,packing,selected]);
  useEffect(()=>{
    const el=stage.current; let frame,last=0; 
@@ -32,7 +33,7 @@ function RailActive({onProduct,selected,category='essentials',gender='All',class
    el.addEventListener('wheel',wheel,{passive:false});
    const tick=(time)=>{
      let dt=Math.min(2,(time-last)/16.667||1);last=time;
-     if(!drag.current){target.current+=speed.current*dt;speed.current*=Math.pow(.94,dt);if(!reduced&&!hovered.current&&!pausedRef.current)target.current-=.35*dt;}
+     if(!drag.current){target.current+=speed.current*dt;speed.current*=Math.pow(.94,dt);if(!reduced&&!hovered.current&&!pausedRef.current)target.current-=.35*dt*motionRef.current;}
      // Frame-rate-independent lerp: .08 at 60Hz. No React renders in the hot loop.
      const old=position.current;position.current=lerp(old,target.current,reduced?1:1-Math.pow(1-(hovered.current ? .045 : .08),dt));
      const velocity=position.current-old, span=step.current*products.length; let nearest=Infinity,center=products[0];
@@ -41,9 +42,9 @@ function RailActive({onProduct,selected,category='essentials',gender='All',class
        const x=wrap(i*step.current+position.current+span/2,span)-span/2+width.current/2;
        const near=Math.abs(x-width.current/2);if(near<nearest){nearest=near;center=products[i];}
        const f=railTransform(x,width.current,velocity,hovered.current===products[i].id);
-       if(!floating&&!classic){f.angle*=.72; f.scaleX=.42+.58*f.scaleX; f.y*=.35; f.swing+=(reduced?0:Math.sin(time/1250+i*.64)*1.1);}
+       if(!floating&&!classic){f.angle*=.72; f.scaleX=.42+.58*f.scaleX; f.y*=.35; f.swing+=(reduced?0:Math.sin(time/1250+i*.64)*1.1*motionRef.current);}
        // Floating objects have a wider silhouette, subtle depth and a slower roll.
-       if(floating){f.angle*=.65;f.scaleX=.8+.2*f.scaleX;f.y=f.y*.35-(reduced?0:Math.sin(time/1000+i*.85)*4);f.swing*=.55;}
+       if(floating){f.angle*=.65;f.scaleX=.8+.2*f.scaleX;f.y=f.y*.35-(reduced?0:Math.sin(time/1000+i*.85)*4*motionRef.current);f.swing*=.55;}
        node.style.transform=`translate3d(${x}px,${f.y}px,0) rotateZ(${f.swing}deg) rotateY(${f.angle}deg) scale(${f.scale*f.scaleX},${f.scale})`;
        node.style.opacity=f.opacity;node.style.zIndex=String(Math.round(100-near/width.current*100));
        node.style.visibility=near>width.current/2+180?'hidden':'visible';

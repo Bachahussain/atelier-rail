@@ -1,4 +1,4 @@
-import {BrandName} from './Brand';
+import {BrandName,useMotionFactor} from './Brand';
 import React,{useEffect,useRef,useState} from 'react';
 import {motion} from 'framer-motion';
 import {ArrowUpRight,Pause,Play} from 'lucide-react';
@@ -8,7 +8,7 @@ import {studioEdits,studioPosition,hookTop} from './studio-motion';
 const sceneSource=(import.meta.env?.BASE_URL??'./')+'garments/studio-boutique.webp';
 function BoutiqueRack({items,kind,paused,onProduct,onActive,selected}){
  const rack=useRef(null),nodes=useRef([]),phase=useRef(0),hover=useRef(false),focus=useRef(false),stop=useRef(false),offset=useRef(0);
- const [active,setActive]=useState(null);
+ const [active,setActive]=useState(null);const rate=useMotionFactor(),rateRef=useRef(rate);useEffect(()=>{rateRef.current=rate},[rate]);
  useEffect(()=>{stop.current=paused||Boolean(selected)},[paused,selected]);
  useEffect(()=>{
   const el=rack.current;if(!el||!items.length)return;
@@ -16,10 +16,10 @@ function BoutiqueRack({items,kind,paused,onProduct,onActive,selected}){
   const resize=new ResizeObserver(()=>{width=el.clientWidth});resize.observe(el);
   const tick=now=>{
    const dt=Math.min(40,last?now-last:16);last=now;
-   if(!stop.current&&!hover.current&&!focus.current&&!reduced){phase.current=(phase.current+dt*.0019)%124;elapsed+=dt;}
+   if(!stop.current&&!hover.current&&!focus.current&&!reduced){phase.current=(phase.current+dt*.0019*rateRef.current)%124;elapsed+=dt*rateRef.current;}
    nodes.current.forEach((node,i)=>{
     if(!node)return;const f=studioPosition(i,items.length,phase.current+offset.current);
-    const swing=reduced?0:Math.sin(elapsed/1700+i*.8)*1.4;
+    const swing=reduced?0:Math.sin(elapsed/1700+i*.8)*1.4*rateRef.current;
     node.style.transform=`translate3d(${f.x*width/100}px,0,0) translateX(-50%) rotateZ(${swing}deg) rotateY(${f.angle}deg) scaleX(${f.scaleX})`;
     node.style.opacity=f.opacity;node.style.zIndex=String(Math.round(100-Math.abs(f.x-50)));
     node.style.visibility=f.opacity<.04?'hidden':'visible';
