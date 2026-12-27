@@ -34,15 +34,15 @@ export async function loadCatalog(){
  storeError='';
 }
 export function useSession(){
- const [session,setSession]=useState(null),[loading,setLoading]=useState(Boolean(db)),[admin,setAdmin]=useState(false);
+ const [session,setSession]=useState(null),[loading,setLoading]=useState(Boolean(db)),[admin,setAdmin]=useState(false),[owner,setOwner]=useState(false);
  useEffect(()=>{
   if(!db)return;
-  let active=true,version=0;const update=async(s)=>{if(!active)return;const v=++version;setSession(s);setAdmin(false);setLoading(Boolean(s));if(s){try{const {data}=await db.rpc('is_store_admin');if(active&&v===version)setAdmin(data===true)}finally{if(active&&v===version)setLoading(false)}}else setLoading(false)};
+  let active=true,version=0;const update=async(s)=>{if(!active)return;const v=++version;setSession(s);setAdmin(false);setOwner(false);setLoading(Boolean(s));if(s){try{const {data}=await db.rpc('is_store_admin');if(active&&v===version)setAdmin(data===true);if(data===true){const {data:o}=await db.rpc("is_store_owner");if(active&&v===version)setOwner(o===true)}}finally{if(active&&v===version)setLoading(false)}}else setLoading(false)};
   db.auth.getSession().then(({data})=>update(data.session));
   const {data:{subscription}}=db.auth.onAuthStateChange((_event,s)=>{setTimeout(()=>update(s),0)});
   return()=>{active=false;subscription.unsubscribe()};
  },[]);
- return {session,user:session?.user,admin,loading};
+ return {session,user:session?.user,admin,owner,loading};
 }
 export {canonicalSize} from './availability';
 export function safeError(error){return error?.message||'Unable to complete the request. Please try again.'}
