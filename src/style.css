@@ -745,3 +745,10 @@ html[data-brand-font=system] .app-content,html[data-brand-font=system] .header{f
  .category-entrance .entrance-center{gap:17px}
 }
 @media(max-height:480px) and (orientation:landscape){.category-entrance h1{font-size:clamp(35px,7vw,63px)!important}.category-entrance .entrance-center{gap:7px}}
+
+/* Developer attribution at the end of the storefront, unobtrusive in both themes. */
+.developer-credit{font-size:11px;line-height:1.6;color:var(--muted);text-align:center;letter-spacing:.045em;font-weight:500;flex-basis:100%;grid-column:1/-1;margin:0;padding:6px 0 0}
+.home-developer-credit{border-top:1px solid var(--line);padding:10px 16px 14px;background:var(--paper)}
+@media(max-width:760px){.home-developer-credit{padding-bottom:80px}}
+
+.site-footer{flex-wrap:wrap}
