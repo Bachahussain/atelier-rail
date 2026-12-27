@@ -1,6 +1,8 @@
 import {createClient} from '@supabase/supabase-js';
 import {products,collections} from './products';
 import {useEffect,useState} from 'react';
+import {authRedirect} from './branding';
+import {publishBrand} from './Brand';
 
 // This config contains only public credentials. Database RLS protects all private data.
 export let db=null;
@@ -14,10 +16,11 @@ export async function initializeStore(){
   storeConfig={...storeConfig,...await response.json()};
   if(storeConfig.supabaseUrl&&storeConfig.supabasePublishableKey){
    db=createClient(storeConfig.supabaseUrl,storeConfig.supabasePublishableKey,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-   await Promise.race([loadCatalog(),new Promise((_,reject)=>setTimeout(()=>reject(Error('Catalog request timed out')),8000))]);
+   await Promise.race([Promise.all([loadCatalog(),loadBrand()]),new Promise((_,reject)=>setTimeout(()=>reject(Error('Catalog request timed out')),8000))]);
   }
  }catch(e){storeError='Live catalog is unavailable. Checkout is paused.';console.error('Store connection:',e.message)}
 }
+export async function loadBrand(){if(!db)return;const {data,error}=await db.from('store_settings').select('*').eq('id',1).single();if(!error&&data)publishBrand(data)}
 export async function loadCatalog(){
  if(!db)return;
  const [{data:p,error:pe},{data:c,error:ce},{data:v,error:ve}]=await Promise.all([
@@ -34,7 +37,7 @@ export function useSession(){
  const [session,setSession]=useState(null),[loading,setLoading]=useState(Boolean(db)),[admin,setAdmin]=useState(false);
  useEffect(()=>{
   if(!db)return;
-  let active=true;const update=async(s)=>{if(!active)return;setSession(s);setAdmin(false);setLoading(false);if(s){const {data}=await db.rpc('is_store_admin');if(active)setAdmin(data===true)}};
+  let active=true,version=0;const update=async(s)=>{if(!active)return;const v=++version;setSession(s);setAdmin(false);setLoading(Boolean(s));if(s){try{const {data}=await db.rpc('is_store_admin');if(active&&v===version)setAdmin(data===true)}finally{if(active&&v===version)setLoading(false)}}else setLoading(false)};
   db.auth.getSession().then(({data})=>update(data.session));
   const {data:{subscription}}=db.auth.onAuthStateChange((_event,s)=>{setTimeout(()=>update(s),0)});
   return()=>{active=false;subscription.unsubscribe()};
@@ -43,4 +46,4 @@ export function useSession(){
 }
 export {canonicalSize} from './availability';
 export function safeError(error){return error?.message||'Unable to complete the request. Please try again.'}
-export function redirectUrl(){return location.origin+location.pathname}
+export function redirectUrl(recovery=false){return authRedirect(location.href,recovery)}

@@ -3,6 +3,7 @@ import {motion} from 'framer-motion';
 import {ChevronLeft,ChevronRight,MoveHorizontal,ArrowUpRight,Box,Pause,Play} from 'lucide-react';
 import {collections,categoryById,byCollection,money} from './products';
 import {wrap,lerp,railTransform} from './physics';
+import {useBrand} from './Brand';
 import ShoePacking from './ShoePacking';
 export default function Rail(props){
  const items=byCollection(props.category||'essentials',props.gender||'All');
@@ -10,6 +11,7 @@ export default function Rail(props){
  return <RailActive {...props}/>;
 }
 function RailActive({onProduct,selected,category='essentials',gender='All',classic=false,embedded=false,onCategory,onGender,onBrowse}){
+ const brand=useBrand();
  const collection=categoryById(category), allProducts=byCollection(collection.id,gender);
  // Home keeps the original 15-piece rail, including the initial Transit Hoodie.
  const original=allProducts.filter(p=>!p.id.startsWith('vip-'));
@@ -62,7 +64,7 @@ function RailActive({onProduct,selected,category='essentials',gender='All',class
  return <section className={'rail-page '+(classic?'classic-home':embedded?'embedded-showroom':'')} aria-label={collection.label+ " interactive collection"}>
     <div className="rail-top">
     {!classic&&<nav className="category-nav" aria-label="Shop by collection">{collections.map(c=><a key={c.id} href={'#/collection/'+c.id+(gender!=='All'?'/'+gender.toLowerCase():'')} onClick={onCategory?e=>{e.preventDefault();onCategory(c.id)}:undefined} className={c.id===collection.id?'category-active':''} aria-current={c.id===collection.id?'page':undefined}>{c.label}</a>)}</nav>}
-    <div className="rail-header"><p className="eyebrow">NEW COLLECTION <span className="sep">|</span> PREMIUM STREETWEAR</p><motion.h1 initial={{opacity:0,y:classic?8:18}} animate={{opacity:1,y:0}} transition={{duration:classic?.45:.65,ease:[.22,.68,.23,1]}}>{collection.title}<span>.</span></motion.h1><p className="edition">{classic?'COLLECTION 01 — THE EVERYDAY UNIFORM':collection.eyebrow+' / '+products.length+' OBJECTS'}</p></div>
+    <div className="rail-header"><p className="eyebrow">NEW COLLECTION <span className="sep">|</span> PREMIUM STREETWEAR</p><motion.h1 initial={{opacity:0,y:classic?8:18}} animate={{opacity:1,y:0}} transition={{duration:classic?.45:.65,ease:[.22,.68,.23,1]}}>{collection.title}<span>.</span></motion.h1><p className="edition">{classic?(brand.tagline==='Objects to wear'?'COLLECTION 01 — THE EVERYDAY UNIFORM':brand.tagline.toUpperCase()):collection.eyebrow+' / '+products.length+' OBJECTS'}</p></div>
     {!classic&&<div className="gender-nav" aria-label="Filter collection by audience">{['All','Men','Women'].map(g=><a key={g} className={gender===g?'gender-active':''} href={'#/collection/'+collection.id+(g==='All'?'':'/'+g.toLowerCase())} onClick={onGender?e=>{e.preventDefault();onGender(g)}:undefined}>{g==='All'?'All styles':g}</a>)}</div>}
     </div>
     <motion.div ref={stage} initial={{opacity:0,y:classic?0:12}} animate={{opacity:1,y:0}} transition={{duration:classic?.42:.7,ease:[.22,.68,.23,1]}} className={'rail-stage '+(classic?'classic-stage ':'showroom-stage ')+(floating?'float-stage showroom-floating ':classic?'classic-hanging ':'showroom-hanging ')+(category==='trousers'?'trouser-stage ':'')+(active?'grabbing':'')} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerEnd} onPointerCancel={pointerEnd} onPointerLeave={e=>{if(!active)pointerEnd(e)}} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();shift(e.key==='ArrowLeft'?1:-1)}}} tabIndex={0} aria-label="Drag, swipe, scroll or use arrow keys to browse products">

@@ -1,3 +1,4 @@
+import {BrandName} from './Brand';
 import {useEffect,useRef,useState} from 'react';
 import {Box,RotateCcw,X,ChevronLeft,ChevronRight} from 'lucide-react';
 import Packing3D from './Packing3D';
@@ -17,7 +18,7 @@ export default function ShoePacking({product,onClose}){
    <div className="packing-content">
     <button className="close packing-close" aria-label="Close packing preview" onClick={onClose}><X size={19}/></button>
     <div className="packing-copy">
-      <p className="eyebrow">VELMORA / FOOTWEAR</p><h2 id="packing-title">From shelf<br/> to box.</h2><p className="packing-name">{product.name}</p><p className="muted">{product.color} · signature packaging</p>
+      <p className="eyebrow"><BrandName/> / FOOTWEAR</p><h2 id="packing-title">From shelf<br/> to box.</h2><p className="packing-name">{product.name}</p><p className="muted">{product.color} · signature packaging</p>
       <p className="packing-story">A kraft cardboard carton with a fitted lid, tissue lining and signature printing. See your selected product in its original photographed detail, then watch it settle into the carton.</p>
       <div className="packing-actions"><button className="primary" onClick={replay}><RotateCcw size={16}/> Replay packing</button><button className="secondary-btn" onClick={inspect}><Box size={17}/> Inspect open box</button></div>
       {product.back&&<div className="packing-photo-views" role="group" aria-label="Original product viewing angle"><button type="button" aria-pressed={view==='side'} onClick={()=>chooseView('side')}><img src={product.front} alt="" style={{filter:product.filter}}/><span>Side</span></button><button type="button" aria-pressed={view==='reverse'} onClick={()=>chooseView('reverse')}><img src={product.back} alt="" style={{filter:product.filter}}/><span>Reverse</span></button></div>}
@@ -29,11 +30,11 @@ export default function ShoePacking({product,onClose}){
         <div className="box-shadow"/>
         <div className="carton-floor carton-face"/>
         <div className="carton-back carton-face"/>
-        <div className="carton-left carton-face"><span className="carton-handling">VELMORA<br/>KEEP DRY</span></div>
+        <div className="carton-left carton-face"><span className="carton-handling"><BrandName/><br/>KEEP DRY</span></div>
         <div className="carton-right carton-face"><div className="developer-stamp"><strong>Hussain</strong><small>WEB DEVELOPER</small></div></div>
         <div className="carton-tissue" aria-hidden="true"><i/><i/></div><div className="carton-shoe"><div className="packing-shoe-view">{product.photoCell==null?<img src={selected.front} alt={product.name} style={{filter:product.filter}}/>:<div className="packing-sandal-fallback" style={{backgroundImage:`url(${product.front})`,backgroundPosition:`${product.photoCell%4*100/3}% ${product.photoCell<4?0:100}%`}}/>}</div></div>
-        <div className="carton-front carton-face"><span className="carton-front-wordmark">VELMORA</span><i>FOOTWEAR / EDITION 01</i><div className="carton-label"><b>{product.name}</b><small>{product.color}</small><em aria-hidden="true"/></div></div>
-        <div className="carton-lid"><div className="lid-top"><span>VELMORA</span><small>OBJECTS TO WEAR</small></div><div className="lid-inner"><span>VELMORA</span><small>Made to be worn.</small></div><div className="lid-lip"/><div className="lid-side lid-side-left"/><div className="lid-side lid-side-right"/></div>
+        <div className="carton-front carton-face"><span className="carton-front-wordmark"><BrandName/></span><i>FOOTWEAR / EDITION 01</i><div className="carton-label"><b>{product.name}</b><small>{product.color}</small><em aria-hidden="true"/></div></div>
+        <div className="carton-lid"><div className="lid-top"><span><BrandName/></span><small>OBJECTS TO WEAR</small></div><div className="lid-inner"><span><BrandName/></span><small>Made to be worn.</small></div><div className="lid-lip"/><div className="lid-side lid-side-left"/><div className="lid-side lid-side-right"/></div>
       </div>}
       <div className="packing-view-controls"><button aria-label="Rotate carton left" onClick={()=>rotate(-15)}><ChevronLeft size={16}/></button><span>ROTATE CARTON</span><button aria-label="Rotate carton right" onClick={()=>rotate(15)}><ChevronRight size={16}/></button></div><div className="packing-steps" aria-label="Packing sequence">{['Reveal','Settle','Close'].map((label,i)=><span key={label} className={(mode==='packed'?2:mode==='inspect'?0:step)===i?'current-step':''}><i>{i+1}</i>{label}</span>)}</div>
     </div>

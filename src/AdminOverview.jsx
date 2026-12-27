@@ -1,14 +1,16 @@
 import React,{useMemo,useState} from 'react';
 import {ArrowUpRight,Wallet,ShoppingBag,Users,Package,AlertTriangle,ChevronRight,Plus,CheckCircle2,Clock} from 'lucide-react';
 import {dashboardMetrics} from './admin-metrics';
+import {useBrand} from './Brand';
 import {money} from './products';
 const cash=n=>money(n/100);
 export default function AdminOverview({data,navigate,busy}){
+ const brand=useBrand();
  const [days,setDays]=useState(30),m=useMemo(()=>dashboardMetrics(data,days),[data,days]);
  const max=Math.max(1,...m.buckets.map(b=>b.paid));const chart=m.buckets.map((b,i)=>[12+(i/(m.buckets.length-1))*576,156-b.paid/max*130]);const path=chart.map(([x,y],i)=>`${i?'L':'M'}${x},${y}`).join(' ');
  const stats=[['Collected revenue',cash(m.paidRevenue),'Paid, non-cancelled orders',Wallet],['Orders',m.orders.length,`${m.open} awaiting fulfilment · all time`,ShoppingBag],['Active products',m.published,`${data.products.length} in catalog`,Package],['Customers',m.customers,'Unique buyers in period',Users]];
  return <div className="merchant-overview">
- <div className="merchant-welcome"><div><p className="eyebrow">VELMORA / COMMERCE</p><h2>Good to have you back.</h2><p>Manage your boutique, from the first order to the last detail.</p></div><button className="primary" onClick={()=>navigate('Products',{})}><Plus size={17}/> Add product</button></div>
+ <div className="merchant-welcome"><div><p className="eyebrow">{brand.store_name} / COMMERCE</p><h2>Good to have you back.</h2><p>Manage your boutique, from the first order to the last detail.</p></div><div className="merchant-welcome-art" aria-hidden="true"><img src="./garments/winter-0-front.webp" alt=""/><img src="./garments/shirts-0-front.webp" alt=""/></div><button className="primary" onClick={()=>navigate('Products',{})}><Plus size={17}/> Add product</button></div>
  <div className="merchant-period"><div><strong>Store performance</strong><span className="merchant-live"><i/> {busy?'Refreshing':'Connected data'}</span></div><label><span className="sr-only">Reporting period</span><select value={days} onChange={e=>setDays(Number(e.target.value))}><option value={7}>Last 7 days</option><option value={30}>Last 30 days</option><option value={90}>Last 90 days</option></select></label></div>
  <div className="admin-stats merchant-stats">{stats.map(([label,value,caption,Icon])=><div key={label}><div className="merchant-stat-label"><span>{label}</span><Icon size={19}/></div><strong>{value}</strong><small>{caption}</small></div>)}</div>
  <div className="merchant-grid">
