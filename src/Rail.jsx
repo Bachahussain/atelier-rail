@@ -4,6 +4,7 @@ import {ChevronLeft,ChevronRight,MoveHorizontal,ArrowUpRight,Box,Pause,Play} fro
 import {collections,categoryById,byCollection,money} from './products';
 import {wrap,lerp,railTransform} from './physics';
 import {useBrand,useMotionFactor} from './Brand';
+import ProductPhoto from './ProductPhoto';
 import {railFrameInterval,isConstrainedConnection} from './performance';
 const ShoePacking=lazy(()=>import('./ShoePacking'));
 export default function Rail(props){
@@ -27,7 +28,6 @@ function RailActive({onProduct,selected,category='essentials',gender='All',class
  useEffect(()=>{
    const el=stage.current; let frame,last=0;
    const interval=railFrameInterval(navigator.connection,navigator.hardwareConcurrency);
-   const limited=isConstrainedConnection(navigator.connection);
    let inView=true;const view=new IntersectionObserver(([entry])=>{inView=entry.isIntersecting},{rootMargin:'150px'});view.observe(el); 
    // Width is measured only on resize, not each animation frame.
    const resize=()=>{width.current=el.clientWidth;step.current=Math.max(floating?110:84,Math.min(floating?235:classic?160:205,width.current/(floating?5.6:classic?8.4:6.9)),(width.current+200)/products.length);};
@@ -46,9 +46,8 @@ function RailActive({onProduct,selected,category='essentials',gender='All',class
        if(!node)return;
        const x=wrap(i*step.current+position.current+span/2,span)-span/2+width.current/2;
        const near=Math.abs(x-width.current/2);if(near<nearest){nearest=near;center=products[i];}
-       // Only fetch products near the visible rail. Keep loaded images for instant revisits.
+       // Images are React-owned and available independently of animation frames.
        const visible=near<=width.current/2+180;
-       if(near<=width.current/2+step.current*(limited?1:2)){const img=node.querySelector('img[data-src]');if(img){img.src=img.dataset.src;img.removeAttribute('data-src')}}
        if(!visible){if(node.style.visibility!=='hidden')node.style.visibility='hidden';return;}
        const f=railTransform(x,width.current,velocity,hovered.current===products[i].id);
        if(!floating&&!classic){f.angle*=.72; f.scaleX=.42+.58*f.scaleX; f.y*=.35; f.swing+=(reduced?0:Math.sin(time/1250+i*.64)*1.1*motionRef.current);}
@@ -81,7 +80,7 @@ function RailActive({onProduct,selected,category='essentials',gender='All',class
       {!classic&&<><div className="showroom-floor"/><div className="showroom-light" aria-hidden="true"/></>}{classic?<div className="rail-bar" aria-hidden="true"/>:!floating?<div className="rack-frame" aria-hidden="true"><div className="rail-bar"/><i className="rack-upright left"/><i className="rack-upright right"/><div className="rack-wood"/></div>:<div className="showroom-plinth" aria-hidden="true"/>}<div className="rail-ruler"><span>01</span><span>{String(products.length).padStart(2,"0")}</span></div>
       {products.map((p,i)=><div key={p.id} ref={el=>nodes.current[i]=el} className={'rail-item '+(p.id.startsWith('vip-')?'vip-item':'')+(['winter-4','winter-8','winter-10'].includes(p.model)?' long-item':'')}>
         <motion.button layoutId={'garment-'+p.id} className="garment-button" aria-label={p.name+', '+money(p.price)} onPointerEnter={e=>{if(e.pointerType==='mouse'&&!drag.current)hovered.current=p.id}} onPointerLeave={()=>{if(hovered.current===p.id)hovered.current=null}} onFocus={()=>{hovered.current=p.id;target.current=-i*step.current}} onBlur={()=>hovered.current=null} onClick={()=>{if(!clicked.current)onProduct(p);clicked.current=false}}>
-          <img src={i===0?p.front:undefined} data-src={i===0?undefined:p.front} alt={p.name} draggable="false" fetchPriority={i===0?"high":"auto"} decoding="async" style={{filter:p.filter}}/><span className="price-tag">{money(p.price).replace('.00','')}</span>
+          <ProductPhoto src={p.front} alt={p.name} draggable="false" loading="eager" fetchPriority={i===0?"high":Math.min(i,products.length-i)<=3?"auto":"low"} style={{filter:p.filter}}/><span className="price-tag">{money(p.price).replace('.00','')}</span>
         </motion.button>
       </div>)}
     </motion.div>

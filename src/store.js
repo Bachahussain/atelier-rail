@@ -2,6 +2,7 @@ import {products,collections} from './products';
 import {useEffect,useState,useSyncExternalStore} from 'react';
 import {authRedirect} from './branding';
 import {publishBrand} from './Brand';
+import {optimizedPhotoUrl} from './product-photo';
 
 // This config contains only public credentials. Database RLS protects all private data.
 export let db=null;
@@ -19,14 +20,14 @@ export const catalogReady=()=>Boolean(db)&&liveCatalog&&!storeError;
 function timeoutSignal(ms){if(typeof AbortSignal.timeout==='function')return AbortSignal.timeout(ms);const controller=new AbortController();setTimeout(()=>controller.abort(),ms);return controller.signal;}
 export async function initializeStore(){
  try{
-  const response=await fetch(new URL((import.meta.env.BASE_URL||'./')+'store-config.json',location.href),{cache:'no-store',signal:timeoutSignal(5000)});
+  const response=await fetch(new URL((import.meta.env.BASE_URL||'./')+'store-config.json',location.href),{cache:'no-store',signal:timeoutSignal(15000)});
   if(!response.ok)return;
   storeConfig={...storeConfig,...await response.json()};
   if(storeConfig.supabaseUrl&&storeConfig.supabasePublishableKey){
    const {createClient}=await import('@supabase/supabase-js');
    db=createClient(storeConfig.supabaseUrl,storeConfig.supabasePublishableKey,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
    notify();
-   const signal=timeoutSignal(8000);
+   const signal=timeoutSignal(20000);
    await Promise.all([loadCatalog(signal),loadBrand(signal)]);
   }
  }catch(e){storeError='Live catalog is unavailable. Checkout is paused.';console.error('Store connection:',e.message)}
@@ -43,7 +44,7 @@ export async function loadCatalog(signal){
  ]);
  if(pe||ce||ve)throw pe||ce||ve;
  collections.splice(0,collections.length,...c.map(x=>({id:x.id,label:x.label,title:x.title,eyebrow:x.eyebrow,description:x.description,mode:x.mode})));
- products.splice(0,products.length,...p.map(x=>({...x.details,id:x.id,name:x.name,categoryId:x.category_id,price:x.price_cents/100,originalPrice:x.compare_at_cents?x.compare_at_cents/100:null,description:x.description,front:x.front_url,back:x.back_url,filter:x.details?.filter||'none',stock:Object.fromEntries(v.filter(y=>y.product_id===x.id).map(y=>[y.size,y.stock]))})));
+ products.splice(0,products.length,...p.map(x=>({...x.details,id:x.id,name:x.name,categoryId:x.category_id,price:x.price_cents/100,originalPrice:x.compare_at_cents?x.compare_at_cents/100:null,description:x.description,front:optimizedPhotoUrl(x.front_url),back:optimizedPhotoUrl(x.back_url),filter:x.details?.filter||'none',stock:Object.fromEntries(v.filter(y=>y.product_id===x.id).map(y=>[y.size,y.stock]))})));
  storeError='';liveCatalog=true;notify();
 }
 export function useSession(){

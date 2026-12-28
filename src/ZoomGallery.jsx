@@ -1,3 +1,4 @@
+import ProductPhoto from './ProductPhoto';
 import React,{useRef,useState,useEffect} from 'react';
 import {createPortal} from 'react-dom';
 import {X,ZoomIn,ZoomOut,RotateCcw} from 'lucide-react';
@@ -12,6 +13,6 @@ export default function ZoomGallery({p,back,detail=false,onClose}){
  const end=e=>{points.current.delete(e.pointerId);pinch.current=null};
  return createPortal(<div className="zoom-gallery" role="dialog" aria-modal="true" aria-label={'Zoom '+p.name} onKeyDown={e=>{if(e.key==='Tab'){const buttons=[...e.currentTarget.querySelectorAll('button')];if(e.shiftKey&&document.activeElement===buttons[0]){e.preventDefault();buttons.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===buttons.at(-1)){e.preventDefault();buttons[0].focus()}}}}>
  <div className="zoom-top"><div><strong>{p.name}</strong><p>{detail?'IMAGE DETAIL CROP':'IMAGE GALLERY'} · {Math.round(scale*100)}%</p></div><button ref={close} onClick={onClose} aria-label="Close zoom gallery"><X/></button></div>
- <div ref={ref} className="zoom-stage" onPointerDown={down} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onDoubleClick={()=>change(scale===1?1:-scale+1)}><img src={view?p.back:p.front} alt={p.name+(view?' reverse view':' front view')} draggable="false" style={{filter:p.filter,transform:'translate('+position.x+'px,'+position.y+'px) scale('+scale+')'}}/></div>
+ <div ref={ref} className="zoom-stage" onPointerDown={down} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onDoubleClick={()=>change(scale===1?1:-scale+1)}><ProductPhoto src={view?p.back:p.front} alt={p.name+(view?' reverse view':' front view')} draggable="false" style={{filter:p.filter,transform:'translate('+position.x+'px,'+position.y+'px) scale('+scale+')'}}/></div>
  <div className="zoom-toolbar"><button onClick={()=>change(-.5)} aria-label="Decrease zoom" disabled={scale===1}><ZoomOut/></button><button onClick={()=>{setScale(1);setPosition({x:0,y:0})}} aria-label="Reset zoom"><RotateCcw/></button><button onClick={()=>change(.5)} aria-label="Increase zoom" disabled={scale===4}><ZoomIn/></button><button onClick={()=>{setView(v=>!v);setScale(1);setPosition({x:0,y:0})}}>{view?'Front / side':'Back / reverse'}</button></div><p className="zoom-help">{detail?'Magnified crop of the concept product photograph, not a separate fabric macro. ':''}Double tap or use + / − to zoom. Drag or pinch on touch screens.</p></div>,document.body)
 }

@@ -22,7 +22,7 @@ test('floating modes omit hangers, shoes offer mapped EU US UK sizes',()=>{
 test('every product has distinct front and back assets, and model color options',()=>{
  for(const p of products){
    assert.notEqual(p.front,p.back);
-   for(const path of [p.front,p.back]) assert.ok(existsSync('public/'+path.replace(/^\.\//,'')),path);
+   for(const path of [p.front,p.back]) assert.ok(existsSync('public/'+path.split('?')[0].replace(/^\.\//,'')),path);
    assert.ok(colorVariants(p).length>=2);
  }
 });

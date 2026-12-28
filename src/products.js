@@ -1,4 +1,4 @@
-const asset = n => (import.meta.env?.BASE_URL ?? './') + 'garments/' + n + '.webp';
+const asset = n => (import.meta.env?.BASE_URL ?? './') + 'garments/' + n + '.webp?photo=2';
 const entries = [
  ['01','Transit Hoodie','Washed charcoal',199,0,'Hoodies','none'],
  ['02','Still Crew','Oatmeal',159,1,'Sweatshirts','none'],

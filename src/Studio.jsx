@@ -1,3 +1,4 @@
+import ProductPhoto from './ProductPhoto';
 import {BrandName,useMotionFactor} from './Brand';
 import React,{useEffect,useRef,useState} from 'react';
 import {motion} from 'framer-motion';
@@ -31,7 +32,7 @@ function BoutiqueRack({items,kind,paused,onProduct,onActive,selected}){
  },[items.length]);
  const move=direction=>{offset.current+=direction*124/items.length};
  return <div className={'boutique-rack boutique-rack-'+kind} ref={rack} onMouseEnter={()=>hover.current=true} onMouseLeave={()=>{hover.current=false;setActive(null)}} onFocusCapture={()=>focus.current=true} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget)){focus.current=false;setActive(null)}}} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?1:-1)}}} role="group" aria-label={kind==='coats'?'Moving outerwear rack':'Moving shirt rack'}>
-  {items.map((p,i)=><button key={p.id} ref={n=>nodes.current[i]=n} className={'boutique-garment '+(active===p.id?'studio-garment-active':'')} style={{top:-(hookTop[p.id]||0)*(kind==='coats'?.155:.14)+'%'}} aria-label={'View '+p.name+', '+money(p.price)} onMouseEnter={()=>{setActive(p.id);onActive(p)}} onFocus={()=>{setActive(p.id);onActive(p)}} onClick={()=>{onActive(p);onProduct(p)}}><img src={p.front} alt={p.name} style={{filter:p.filter}} draggable="false" loading="lazy" decoding="async"/></button>)}
+  {items.map((p,i)=><button key={p.id} ref={n=>nodes.current[i]=n} className={'boutique-garment '+(active===p.id?'studio-garment-active':'')} style={{top:-(hookTop[p.id]||0)*(kind==='coats'?.155:.14)+'%'}} aria-label={'View '+p.name+', '+money(p.price)} onMouseEnter={()=>{setActive(p.id);onActive(p)}} onFocus={()=>{setActive(p.id);onActive(p)}} onClick={()=>{onActive(p);onProduct(p)}}><ProductPhoto src={p.front} alt={p.name} style={{filter:p.filter}} draggable="false" loading="eager"/></button>)}
  </div>
 }
 

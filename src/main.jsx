@@ -4,6 +4,7 @@ import {AnimatePresence,LayoutGroup,motion,MotionConfig} from 'framer-motion';
 import {Search,UserRound,ShoppingBag,X,ArrowUpRight,ArrowLeft,ArrowRight,Plus,Minus,Menu,Check,ChevronDown,Heart,Moon,Sun,ZoomIn,ZoomOut} from 'lucide-react';
 import {products,money,collections,categoryById,productSizes,colorVariants} from './products';
 import Rail from './Rail';
+import ProductPhoto from './ProductPhoto';
 
 
 
@@ -55,7 +56,7 @@ function FeatureLoading({onClose}){return <div className="feature-loading" role=
 const getRoute=()=>location.hash.replace(/^#\/?/,'')||'home';
 const go=path=>{location.hash='/'+path};
 function useRoute(){const [route,setRoute]=useState(getRoute);useEffect(()=>{const update=()=>{setRoute(getRoute());window.scrollTo(0,0)};window.addEventListener('hashchange',update);return()=>window.removeEventListener('hashchange',update)},[]);return route;}
-function Image({p,back=false,...props}){return <img loading="lazy" decoding="async" {...props} src={back?p.back:p.front} alt={p.name+' — '+(back?'back':'front')} style={{...props.style,filter:p.filter}} draggable="false"/>}
+function Image({p,back=false,...props}){return <ProductPhoto loading="lazy" decoding="async" {...props} src={back?p.back:p.front} alt={p.name+' — '+(back?'back':'front')} style={{...props.style,filter:p.filter}} draggable="false"/>}
 function Close({onClick,label='Close'}){return <button className="close" onClick={onClick} aria-label={label}>{label}<X size={18}/></button>}
 function useModal(ref,onClose){
  useEffect(()=>{const old=document.activeElement; 
