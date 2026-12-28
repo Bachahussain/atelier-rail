@@ -4,6 +4,7 @@ import {motion} from 'framer-motion';
 import {ArrowUpRight,Pause,Play} from 'lucide-react';
 import {money} from './products';
 import {studioEdits,studioPosition,hookTop} from './studio-motion';
+import {railFrameInterval,isConstrainedConnection} from './performance';
 
 const sceneSource=(import.meta.env?.BASE_URL??'./')+'garments/studio-boutique.webp';
 function BoutiqueRack({items,kind,paused,onProduct,onActive,selected}){
@@ -12,9 +13,10 @@ function BoutiqueRack({items,kind,paused,onProduct,onActive,selected}){
  useEffect(()=>{stop.current=paused||Boolean(selected)},[paused,selected]);
  useEffect(()=>{
   const el=rack.current;if(!el||!items.length)return;
-  let width=el.clientWidth,frame,last=0,elapsed=0;const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let width=el.clientWidth,frame,last=0,elapsed=0,inView=true;const interval=railFrameInterval(navigator.connection,navigator.hardwareConcurrency);const view=new IntersectionObserver(([e])=>{inView=e.isIntersecting},{rootMargin:'150px'});view.observe(el);const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const resize=new ResizeObserver(()=>{width=el.clientWidth});resize.observe(el);
   const tick=now=>{
+   if(!inView||document.hidden||interval&&now-last<interval-2){if(!inView||document.hidden)last=now;frame=requestAnimationFrame(tick);return;}
    const dt=Math.min(40,last?now-last:16);last=now;
    if(!stop.current&&!hover.current&&!focus.current&&!reduced){phase.current=(phase.current+dt*.0019*rateRef.current)%124;elapsed+=dt*rateRef.current;}
    nodes.current.forEach((node,i)=>{
@@ -25,23 +27,23 @@ function BoutiqueRack({items,kind,paused,onProduct,onActive,selected}){
     node.style.visibility=f.opacity<.04?'hidden':'visible';
    });
    frame=requestAnimationFrame(tick);
-  };frame=requestAnimationFrame(tick);return()=>{cancelAnimationFrame(frame);resize.disconnect()};
+  };frame=requestAnimationFrame(tick);return()=>{cancelAnimationFrame(frame);resize.disconnect();view.disconnect()};
  },[items.length]);
  const move=direction=>{offset.current+=direction*124/items.length};
  return <div className={'boutique-rack boutique-rack-'+kind} ref={rack} onMouseEnter={()=>hover.current=true} onMouseLeave={()=>{hover.current=false;setActive(null)}} onFocusCapture={()=>focus.current=true} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget)){focus.current=false;setActive(null)}}} onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowLeft'?1:-1)}}} role="group" aria-label={kind==='coats'?'Moving outerwear rack':'Moving shirt rack'}>
-  {items.map((p,i)=><button key={p.id} ref={n=>nodes.current[i]=n} className={'boutique-garment '+(active===p.id?'studio-garment-active':'')} style={{top:-(hookTop[p.id]||0)*(kind==='coats'?.155:.14)+'%'}} aria-label={'View '+p.name+', '+money(p.price)} onMouseEnter={()=>{setActive(p.id);onActive(p)}} onFocus={()=>{setActive(p.id);onActive(p)}} onClick={()=>{onActive(p);onProduct(p)}}><img src={p.front} alt={p.name} style={{filter:p.filter}} draggable="false" decoding="async"/></button>)}
+  {items.map((p,i)=><button key={p.id} ref={n=>nodes.current[i]=n} className={'boutique-garment '+(active===p.id?'studio-garment-active':'')} style={{top:-(hookTop[p.id]||0)*(kind==='coats'?.155:.14)+'%'}} aria-label={'View '+p.name+', '+money(p.price)} onMouseEnter={()=>{setActive(p.id);onActive(p)}} onFocus={()=>{setActive(p.id);onActive(p)}} onClick={()=>{onActive(p);onProduct(p)}}><img src={p.front} alt={p.name} style={{filter:p.filter}} draggable="false" loading="lazy" decoding="async"/></button>)}
  </div>
 }
 
 export default function Studio({products,onProduct,selected,homeTitle,customText}){
- const [paused,setPaused]=useState(false),[bay,setBay]=useState('coats'),[active,setActive]=useState(null);
+ const [paused,setPaused]=useState(()=>isConstrainedConnection(navigator.connection)),[bay,setBay]=useState('coats'),[active,setActive]=useState(null);
  const get=kind=>studioEdits[kind].map(id=>products.find(p=>p.id===id)).filter(Boolean);
  return <main className="boutique-page">
   <header className="boutique-heading"><div><p className="eyebrow"><BrandName/> / THE STUDIO</p><h1>{homeTitle||"Step inside."}</h1></div><div className="boutique-intro"><p>{customText||"Discover the collection in our virtual boutique. Explore moving rails, and select any piece to view it up close."}</p><a href="#/footwear-studio" className="boutique-pause">Footwear studio <ArrowUpRight size={15}/></a><button className="boutique-pause" onClick={()=>setPaused(p=>!p)} aria-pressed={paused}>{paused?<Play size={15}/>:<Pause size={15}/>} {paused?'Play showroom':'Pause showroom'}</button></div></header>
   <div className="boutique-mobile-tabs" aria-label="Choose showroom rack"><button aria-pressed={bay==='coats'} onClick={()=>setBay('coats')}>Winter coats</button><button aria-pressed={bay==='shirts'} onClick={()=>setBay('shirts')}>Shirts</button></div>
   <motion.section className={'boutique-viewport view-'+bay} aria-label="Interactive virtual fashion boutique" initial={{opacity:0}} animate={{opacity:1}} transition={{duration:.6}}>
    <div className="boutique-scene">
-    <img className="boutique-interior" src={sceneSource} alt="Warm cream fashion boutique with polished metal rails, spotlights, display shelves, bags, shoes, plants and natural wood furnishings" width="1536" height="1024" draggable="false" fetchPriority="high"/>
+    <img className="boutique-interior" src={sceneSource} alt="Warm cream fashion boutique with polished metal rails, spotlights, display shelves, bags, shoes, plants and natural wood furnishings" width="1536" height="1024" draggable="false" fetchPriority="high" decoding="async"/>
     <BoutiqueRack items={get('coats')} kind="coats" paused={paused} selected={selected} onProduct={onProduct} onActive={setActive}/>
     <BoutiqueRack items={get('shirts')} kind="shirts" paused={paused} selected={selected} onProduct={onProduct} onActive={setActive}/>
    </div>

@@ -1,6 +1,6 @@
 import React,{useEffect,useState,useRef} from 'react';
 import {ArrowRight,Check,Package,LogOut,Heart,Clock,LockKeyhole} from 'lucide-react';
-import {db,configured,storeError,useSession,canonicalSize,safeError,redirectUrl} from './store';
+import {db,configured,storeError,catalogReady,useSession,canonicalSize,safeError,redirectUrl} from './store';
 import {BrandLogo,FashionBackdrop,useBrand} from './Brand';
 import {money,products} from './products';
 import {AddressBook,MarketingPreference,OrderJourney} from './CommerceTools';
@@ -32,7 +32,7 @@ export function AuthPage({adminPortal=false}){
 export function RealCheckout({items,clear}){
  const {user,loading}=useSession();const [settings,setSettings]=useState(null),[quote,setQuote]=useState(null),[coupon,setCoupon]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[order,setOrder]=useState(null),[addresses,setAddresses]=useState([]),[addressId,setAddressId]=useState(''),[addressDraft,setAddressDraft]=useState({});
  useEffect(()=>{setAddresses([]);setAddressId('');setAddressDraft({});if(user&&db)db.from('customer_addresses').select('*').eq('user_id',user.id).then(({data})=>setAddresses(data||[]))},[user?.id]);
- const previewBag=items.some(i=>cartLineState(products.find(p=>p.id===i.p.id),i.size,i.qty,configured()&&!storeError)!=='available');
+ const previewBag=items.some(i=>cartLineState(products.find(p=>p.id===i.p.id),i.size,i.qty,catalogReady())!=='available');
  const key=useRef(crypto.randomUUID());const cart=items.map(i=>({product_id:i.p.id,size:canonicalSize(i.p,i.size),quantity:i.qty}));
  useEffect(()=>{if(db)db.from('store_settings').select('*').eq('id',1).single().then(({data,error})=>error?setError(safeError(error)):setSettings(data))},[]);
  const quoteOrder=async()=>{if(previewBag||!settings?.checkout_enabled)return;setBusy(true);setError('');setQuote(null);try{const {data,error}=await db.rpc('quote_cod_order',{cart,coupon:coupon.trim()||null});if(error)throw error;setQuote(data)}catch(e){setError(safeError(e))}finally{setBusy(false)}};

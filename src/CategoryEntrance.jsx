@@ -2,11 +2,12 @@ import React,{useEffect,useRef} from 'react';
 import {motion,useReducedMotion} from 'framer-motion';
 import {ArrowRight} from 'lucide-react';
 import {useBrand} from './Brand';
+import {isConstrainedConnection} from './performance';
 import {categoryEntranceDestination} from './category-entrance';
 
 // All words and navigation are HTML, separate from the responsive photography.
 export default function CategoryEntrance({category,onEnter}){
- const brand=useBrand(),reduced=useReducedMotion(),title=useRef(null);
+ const brand=useBrand(),prefersReduced=useReducedMotion(),reduced=prefersReduced||isConstrainedConnection(navigator.connection),title=useRef(null);
  useEffect(()=>{title.current?.focus({preventScroll:true})},[category.id]);
  const reveal=(delay=0)=>({initial:{opacity:0,y:reduced?0:12},animate:{opacity:1,y:0},transition:{duration:reduced?0:.7,delay:reduced?0:delay,ease:[.22,.68,.23,1]}});
  const enter=action=>onEnter(categoryEntranceDestination(category.id,action));

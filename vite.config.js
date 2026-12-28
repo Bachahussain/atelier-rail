@@ -17,7 +17,7 @@ export default defineConfig({
         manualChunks(id) {
           if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react';
           if (id.includes('node_modules/@supabase/') || id.includes('node_modules/iceberg-js/')) return 'supabase';
-          if (id.includes('node_modules/')) return 'vendor';
+
         },
       },
     },

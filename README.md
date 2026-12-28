@@ -189,3 +189,13 @@ On every homepage load or refresh, visitors see a full-screen, responsive boutiq
 ### Phase 6B — Cinematic category entrances
 
 Three original full-screen editorial entrances use independent optimized desktop and mobile WebP images, HTML typography and Framer Motion. The Men, Women and Footwear navigation opens the respective explicit cinematic route, with Explore and Skip both taking the customer to the corresponding real collection or footwear studio, and Back to the store immediately returning to the rail. Existing product links and in-collection filters stay direct. The original entrance and its refresh behavior are unchanged. The Collections page also links to all three introductions. The visual builder supports the three new destinations. No additional API, schema or paid service is required.
+
+### Low-bandwidth storefront and responsive performance
+
+The public storefront now paints its cinematic entrance and local catalog without waiting for Supabase. The live catalog and branding hydrate in the background; checkout still requires verified inventory and the existing authentication rules. Account, admin, fitting room, showroom, packing and product-zoom code is split into separately loaded chunks. The first screen has a lightweight branded loading state and route failures have a retry action.
+
+The rail requests only visible/nearby product images, lazily decodes list images, avoids work for hidden objects, and suspends per-frame updates outside the viewport. Data Saver / 2G / 3G visitors start with motion paused and a reduced frame budget but may choose to play the showroom. Existing mobile/desktop layouts remain intact, with an additional narrow-screen guard. Responsive entrance photos select mobile images at 600px and below.
+
+Large artwork was recompressed in WebP while preserving its dimensions and framing (main entrance 165→85 KiB, mobile 66→39 KiB, footwear boutique 326→128 KiB, garment boutique 114→70 KiB). Transparent product assets were already small and remain unchanged for sharp detail/zoom. For future large assets, use the optional Pillow-based `python scripts/optimize-images.py` on an original source copy, visually review each output, then `npm run sync:static`. Avoid repeatedly recompressing already optimized files.
+
+Run `npm test`, `npm run build`, and `npm run check:static` before deploying. Public preview is not proof of verified stock, real payment, or backend availability. 

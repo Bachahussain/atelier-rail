@@ -12,12 +12,13 @@
     .boot-status strong { display: block; font-size: 24px; letter-spacing: -.06em; margin-bottom: 16px; }
     .boot-status p { font-size: 13px; color: #62605c; }
     .boot-status a { color: inherit; }
+    .boot-status.boot-entrance {background:linear-gradient(#36231952,#36231952),var(--boot-photo) center/cover no-repeat #6e4d3c;color:#fff7ed;min-height:100svh}
+    .boot-entrance strong{font:400 clamp(27px,5vw,50px) Georgia,serif;letter-spacing:.16em;}
+    .boot-entrance p {color:#fff7ed;text-shadow:0 1px 9px #37251a;}
   </style>
-  <script type="module" crossorigin src="./assets/index-D5h9xe3o.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/react-C58kSzQO.js">
-  <link rel="modulepreload" crossorigin href="./assets/vendor-b1kUoMzg.js">
-  <link rel="modulepreload" crossorigin href="./assets/supabase-BoJ8mYck.js">
-  <link rel="stylesheet" crossorigin href="./assets/index-CicufggP.css">
+  <script type="module" crossorigin src="./assets/index-C-xsUqWg.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/react-Dk8-RHi1.js">
+  <link rel="stylesheet" crossorigin href="./assets/index-rhOy3e77.css">
 </head>
 <body>
   <div id="root"><div class="boot-status" role="status"><strong>VELMORA</strong><p id="boot-message">Loading the collection…</p><noscript><p>Enable JavaScript to explore the store.</p></noscript></div></div>
@@ -33,19 +34,20 @@
         const mobile=matchMedia('(max-width: 600px)').matches;
         preload.href=category?'./garments/entrance-'+category[1]+(mobile?'-mobile':'')+'.webp':mobile?'./garments/entrance-mobile.webp':'./garments/entrance-boutique.webp';
         document.head.append(preload);
+        const boot=document.querySelector('.boot-status');boot.classList.add('boot-entrance');boot.style.setProperty('--boot-photo','url("'+preload.href+'")');
       }
     } catch {}
     // Leave an actionable message instead of a blank screen if the app module fails.
     setTimeout(() => {
       const message = document.getElementById('boot-message');
       if (message) {
-        message.textContent = 'The collection could not load. Please refresh the page.';
+        message.textContent = 'Still loading on this connection. You can wait a little longer or reload.';
         const link = document.createElement('a');
         link.href = location.pathname + '?refresh=' + Date.now() + location.hash;
         link.textContent = 'Reload storefront';
         message.after(link);
       }
-    }, 12000);
+    }, 18000);
   </script>
 </body>
 </html>

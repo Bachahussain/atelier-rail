@@ -752,3 +752,13 @@ html[data-brand-font=system] .app-content,html[data-brand-font=system] .header{f
 @media(max-width:760px){.home-developer-credit{padding-bottom:80px}}
 
 .site-footer{flex-wrap:wrap}
+
+/* Performance: keep navigation and content available while individual sections load. */
+.page-loading{min-height:clamp(240px,60svh,640px);display:grid;align-content:center;justify-items:center;gap:12px;padding:24px;color:var(--muted);text-align:center}
+.page-loading-mark{display:grid;place-items:center;width:42px;height:42px;border:1px solid currentColor;border-radius:50%;font:30px Georgia,serif}
+.feature-loading{position:fixed;inset:0;z-index:1200;background:var(--paper);display:grid;align-content:center;justify-items:center;gap:18px;text-align:center;padding:24px}
+html[data-low-data="true"] .entrance-photo{will-change:auto}
+html[data-low-data="true"] .entrance *{animation-duration:0s!important;transition-duration:0s!important}
+.app-content,.collection-page,.product-layout,.boutique-page,.built-home,.stylist-page{min-width:0;max-width:100%}
+img{max-width:100%}
+@media(max-width:380px){.header .header-actions{gap:8px}.header .wordmark{min-width:0}.header .brand-name{font-size:15px}.entrance h1{font-size:clamp(39px,12vw,49px)!important}.entrance-enter{max-width:100%;padding-inline:20px}.collection-toolbar,.discovery-filters{flex-wrap:wrap}.product-info{min-width:0}.page-loading{min-height:45svh}}

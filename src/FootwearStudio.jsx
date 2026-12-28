@@ -1,8 +1,8 @@
 import {BrandName} from './Brand';
-import {useEffect,useMemo,useRef,useState} from 'react';
+import {useEffect,useMemo,useRef,useState,lazy,Suspense} from 'react';
 import {ArrowUpRight,Maximize,X,Plus,Box} from 'lucide-react';
 import {money} from './products';
-import ShoePacking from './ShoePacking';
+const ShoePacking=lazy(()=>import('./ShoePacking'));
 import {sandalConcepts} from './footwear-room';
 import {shoeRoomDisplays,fixedShowroomCatalog,isSandalConcept,sandalPhotoPosition} from './footwear-showroom';
 const asset=name=>(import.meta.env?.BASE_URL??'./')+'garments/'+name;
@@ -14,7 +14,7 @@ function SandalPhoto({concept,large=false}){
 function ConceptDialog({concept,onClose}){
  const dialog=useRef(null),[packing,setPacking]=useState(false);
  useEffect(()=>{const el=dialog.current,old=document.activeElement;el.showModal();return()=>{if(el.open)el.close();old?.focus?.()}},[]);
- return <dialog ref={dialog} className="sandal-dialog" aria-labelledby="sandal-heading" onCancel={e=>{if(e.target!==dialog.current)return;e.preventDefault();onClose()}} onClick={e=>{if(e.target===dialog.current)onClose()}}><div className="sandal-dialog-inner"><button className="sandal-close" aria-label="Close sandal preview" onClick={onClose}><X size={20}/></button><SandalPhoto concept={concept} large/><div className="sandal-copy"><p className="eyebrow"><BrandName/> / SANDAL SALON</p><h2 id="sandal-heading">{concept.name}</h2><p className="sandal-tone">{concept.kind} · {concept.color}</p><p>{concept.description}</p><button className="secondary-btn" onClick={()=>setPacking(true)}><Box size={16}/> Preview 3D packing</button><p className="sandal-concept-note">Design concept — not yet stocked. The product photograph is illustrative; the carton preview uses the selected image.</p><button className="primary" onClick={onClose}>Back to showroom</button></div></div>{packing&&<ShoePacking product={{...concept,front:sandalPhoto,photoCell:sandalConcepts.findIndex(p=>p.id===concept.id),filter:'none'}} onClose={()=>setPacking(false)}/>}</dialog>
+ return <dialog ref={dialog} className="sandal-dialog" aria-labelledby="sandal-heading" onCancel={e=>{if(e.target!==dialog.current)return;e.preventDefault();onClose()}} onClick={e=>{if(e.target===dialog.current)onClose()}}><div className="sandal-dialog-inner"><button className="sandal-close" aria-label="Close sandal preview" onClick={onClose}><X size={20}/></button><SandalPhoto concept={concept} large/><div className="sandal-copy"><p className="eyebrow"><BrandName/> / SANDAL SALON</p><h2 id="sandal-heading">{concept.name}</h2><p className="sandal-tone">{concept.kind} · {concept.color}</p><p>{concept.description}</p><button className="secondary-btn" onClick={()=>setPacking(true)}><Box size={16}/> Preview 3D packing</button><p className="sandal-concept-note">Design concept — not yet stocked. The product photograph is illustrative; the carton preview uses the selected image.</p><button className="primary" onClick={onClose}>Back to showroom</button></div></div>{packing&&<Suspense fallback={<div className="feature-loading" role="status"><p>Preparing packing preview…</p><button className="secondary-btn" onClick={()=>setPacking(false)}>Cancel</button></div>}><ShoePacking product={{...concept,front:sandalPhoto,photoCell:sandalConcepts.findIndex(p=>p.id===concept.id),filter:'none'}} onClose={()=>setPacking(false)}/></Suspense>}</dialog>
 }
 export default function FootwearStudio({products,onProduct}){
  const catalog=useMemo(()=>fixedShowroomCatalog(products),[products.length]),[zone,setZone]=useState('all'),[concept,setConcept]=useState(null),[full,setFull]=useState(false);

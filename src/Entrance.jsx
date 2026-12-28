@@ -2,10 +2,11 @@ import React from 'react';
 import {motion,useReducedMotion} from 'framer-motion';
 import {ArrowRight} from 'lucide-react';
 import {useBrand} from './Brand';
+import {isConstrainedConnection} from './performance';
 import {entranceDestination} from './entrance';
 
 export default function Entrance({onEnter}){
- const brand=useBrand(),reduced=useReducedMotion();
+ const brand=useBrand(),prefersReduced=useReducedMotion(),reduced=prefersReduced||isConstrainedConnection(navigator.connection);
  const reveal=(delay=0)=>({initial:{opacity:0,y:reduced?0:12},animate:{opacity:1,y:0},transition:{duration:reduced?0:.7,delay:reduced?0:delay,ease:[.22,.68,.23,1]}});
  const enter=action=>onEnter(entranceDestination(action));
  return <motion.main className="entrance" aria-labelledby="entrance-title" initial={{opacity:1}} animate={{opacity:1}} exit={{opacity:0,pointerEvents:"none"}} transition={{duration:reduced?0:.65,ease:[.22,.68,.23,1]}}>

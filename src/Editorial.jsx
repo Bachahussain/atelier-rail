@@ -5,10 +5,6 @@ import {ArrowUpRight,BookOpen,Home,LayoutGrid,Search,ShoppingBag,Plus,Upload,Rot
 import {money} from './products';
 import {looks,canStyle,modelFor,initialPlacement,clampPlacement,fitModelImage} from './editorial';
 
-export function MobileNav({route,count,onSearch,onCart}){
- const items=[['Rail','#/home',Home,route==='home'],['Shop','#/collection',LayoutGrid,/^(collection|rail)/.test(route)],['Lookbook','#/lookbook',BookOpen,route==='lookbook']];
- return <nav className="mobile-bottom-nav" aria-label="Mobile navigation">{items.map(([label,href,Icon,active])=><a key={label} href={href} aria-current={active?'page':undefined}><Icon size={20}/><span>{label}</span></a>)}<button onClick={onSearch}><Search size={20}/><span>Search</span></button><button onClick={onCart} aria-label={'Bag, '+count+' items'}><span className="mobile-bag-icon"><ShoppingBag size={20}/>{count>0&&<b>{count}</b>}</span><span>Bag</span></button></nav>
-}
 function Look({look,products,onProduct}){
  const items=look.hotspots.map(h=>({...h,product:products.find(p=>p.id===h.id)})).filter(h=>h.product);
  const [active,setActive]=useState(items[0]?.id);
